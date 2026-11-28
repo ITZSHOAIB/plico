@@ -29,7 +29,7 @@ export default defineTool({
 
 | Field | Meaning |
 | --- | --- |
-| `name` | The name the model calls. Unique across the project; `list_files`, `read_file`, `write_file`, `edit_file`, `load_skill` and `task` are reserved. |
+| `name` | The name the model calls. Unique across the project; the artifact tools (`list_files`, `read_file`, `write_file`, `edit_file`, `search_files`, `delete_file`, `move_file`), `load_skill` and `task` are reserved. |
 | `description` | Tells the model when to use the tool. |
 | `inputSchema` | Zod or JSON Schema for the arguments. |
 | `capabilities` | Required list of labels for what the tool touches, such as `["ticket:write"]`. Plico records it in `tools.discovered` and does not enforce it. |
@@ -309,8 +309,9 @@ still fail immediately.
 
 ## Writing artifacts
 
-A tool can read, write, and list artifacts with `ctx.artifacts`: `read(path)`,
-`write(path, content, { mimeType })`, and `list()`. See [Artifacts](/docs/artifacts).
+A tool can read, write, list, copy, move, and delete artifacts with `ctx.artifacts`:
+`read(path)`, `write(path, content, { mimeType })`, `list()`, `copy(from, to)`,
+`move(from, to)`, and `delete(path)`. See [Artifacts](/docs/artifacts).
 
 ## Host context
 

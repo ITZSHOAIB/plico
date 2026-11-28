@@ -68,7 +68,7 @@ Every agent file, `agent.md` included, takes the same optional fields.
 | `tools` | Every project tool. List the tools a specialist needs; `tools: []` gives it none. |
 | `skills` | Every skill. |
 | `agents` | None, so the agent does not delegate. |
-| `artifacts` | The project's `artifacts.access`. An agent can only narrow it. |
+| `artifacts` | The project's `artifacts.access`. An agent can only narrow it, such as `read-only` for a reviewer. Every agent in a run shares one [artifact workspace](/docs/artifacts), and each version records the agent that wrote it. |
 | `maxDelegations` | 8 delegations per run of this agent. Further calls return an error to the model. |
 | `input`, `output` | None. JSON Schema, or a Zod schema file, as for [`agent.md`](/docs/project-layout). |
 

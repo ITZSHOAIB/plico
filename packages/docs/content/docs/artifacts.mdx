@@ -5,9 +5,21 @@ icon: Package
 ---
 
 Artifact writes from TypeScript tools use `ctx.artifacts`. A tool can call
-`read(path)`, `write(path, content, { mimeType })`, and `list()`. Writes accept text
-or `Uint8Array` content and are staged with the durable tool step, so a recovered run
-reuses its recorded write rather than executing it twice.
+`read(path)`, `write(path, content, { mimeType })`, `list()`, `copy(from, to)`,
+`move(from, to)` and `delete(path)`. Writes accept text or `Uint8Array` content.
+Every change is staged with the durable tool step, so a recovered run reuses its
+recorded changes rather than executing them twice.
+
+```ts
+handler: async (_input, { artifacts }) => {
+  await artifacts.write("drafts/report.md", "# Report");
+  await artifacts.move("drafts/report.md", "reports/q3.md");
+  return artifacts.delete("drafts/notes.md");
+};
+```
+
+`copy` and `move` fail when the target exists unless you pass `{ overwrite: true }`.
+Each returns `{ path, version }`, like `write`.
 
 Plico stores content bytes once per SHA-256 hash in SQLite. Text stays readable as
 text, and binary event content uses a tagged base64 value on JSON surfaces. A
@@ -20,11 +32,20 @@ text, and binary event content uses a tagged base64 value on JSON surfaces. A
 
 ## Workspaces and versions
 
+The workspace is a flat set of files keyed by path. Folders are inferred from paths,
+so there are no empty folders.
+
 Workspace responses expose the latest files and an ordered version receipt history
 for each run. Thread runs share one ordered workspace: `GET /v1/threads/<thread-id>/workspace`
-returns its current files and versions, and every version identifies the writing run.
-A run workspace includes files inherited from earlier turns and shows the state as of
-that run.
+returns its current files and versions, and every version identifies the writing run
+and, when known, its `agentId`. A run workspace includes files inherited from earlier
+turns and shows the state as of that run. In a multi-agent run, the supervisor and
+every child run share this workspace, so agents can pass work by path.
+
+A copy or move is a new version of the target with `from` set to the source path. A
+delete appends `artifact.file.deleted`, takes the path's next version, and removes the
+file from the current files. Earlier versions stay readable and comparable, and Studio
+shows which agent wrote or deleted each version.
 
 ## Diffs and exports
 
@@ -39,11 +60,29 @@ and exported byte for byte.
 
 ## Model-facing tools
 
-Provider-backed runs have four built-in tools for this workspace: `list_files`,
-`read_file`, `write_file`, and `edit_file`. The names are reserved. Set
-`artifacts.access` in `plico.config.ts` to `read-write`, `read-only`, or `off`; it
-defaults to `read-write`. Read-only mode offers listing and reading. Off hides all four
-tools while leaving `ctx.artifacts` available to trusted project tools.
+Provider-backed runs have four built-in tools for this workspace by default:
+`list_files`, `read_file`, `write_file`, and `edit_file`. Three more are opt-in:
+`search_files`, `delete_file`, and `move_file`. All seven names are reserved.
+
+Set `artifacts.tools` in `plico.config.ts` to the list of tools to offer, and
+`artifacts.access` to `read-write`, `read-only`, or `off`; access defaults to
+`read-write`. Read-only mode keeps only `list_files`, `read_file`, and `search_files`.
+Off hides every artifact tool while leaving `ctx.artifacts` available to trusted
+project tools. A call to a tool that is not offered fails the run.
+
+```ts
+export default defineConfig({
+  schemaVersion: 1,
+  name: "Desk",
+  artifacts: {
+    access: "read-write",
+    tools: ["list_files", "read_file", "write_file", "edit_file", "search_files", "move_file"],
+  },
+});
+```
+
+An agent's frontmatter `artifacts: read-only` or `off` narrows access for that agent
+only. See [Multi-agent](/docs/multi-agent).
 
 - `list_files` accepts `*`, `**`, `?`, and comma-separated brace alternatives (for
   example `reports/*.{md,txt}`). It returns paths in sorted, paginated order, 100 files
@@ -54,4 +93,14 @@ tools while leaving `ctx.artifacts` available to trusted project tools.
   allows an explicit `mimeType` override.
 - `edit_file` replaces exact text and requires one match unless `replaceAll` is true.
 
-Both write tools use the staged workspace path and enforce the 1 MiB content limit.
+- `search_files` runs a regular expression over text files line by line, with an
+  optional `glob` and `caseSensitive` (default `true`). It returns at most 100 matches,
+  cuts each line to 200 characters, stays under 32 KiB, and sets `truncated` when it
+  stops early.
+- `delete_file` removes a file. Earlier versions stay readable.
+- `move_file` moves or renames one file and fails when the target exists unless
+  `overwrite` is true. Folders are not moved as a unit.
+
+The write tools use the staged workspace path and enforce the 1 MiB content limit.
+Errors such as a missing file or an invalid pattern return to the model as
+`{ "error": "…" }` so it can retry.

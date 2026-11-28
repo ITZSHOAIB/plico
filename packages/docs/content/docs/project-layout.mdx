@@ -136,8 +136,9 @@ Set `entry` to the ID of an agent or workflow to start runs with it instead of `
 The config can import local TypeScript modules and the project's installed packages, such as
 `zod` for `input` and `output` schemas. Plico reads imported local files again on each load.
 
-Set `artifacts.access` to `read-write`, `read-only`, or `off` to control which
-artifact tools the model sees. See [Artifacts](/docs/artifacts).
+Set `artifacts.access` to `read-write`, `read-only`, or `off`, and optionally
+`artifacts.tools` to the list of artifact tools, to control which artifact tools the
+model sees. See [Artifacts](/docs/artifacts).
 
 Set `threads.title` to `model` to have the model write thread titles, or add an optional
 `threads/title.ts` that default-exports a function from messages to a title. See
