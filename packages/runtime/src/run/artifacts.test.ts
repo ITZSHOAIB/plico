@@ -257,7 +257,7 @@ it("discards staged writes when a tool fails after reading them", async () => {
   expect(run.events.some((event) => event.type === "artifact.file.written")).toBe(false);
 });
 
-it("replays staged artifact writes after a crash without rerunning the completed tool step", {
+it("replays staged artifact writes, moves and deletes after a crash without rerunning the completed tool step", {
   timeout: 30_000,
 }, async () => {
   const root = await mkdtemp(join(tmpdir(), "plico-artifact-recovery-"));
@@ -277,7 +277,7 @@ it("replays staged artifact writes after a crash without rerunning the completed
     '  name: "write", description: "Write a report",',
     '  inputSchema: { type: "object", properties: {}, additionalProperties: false },',
     "  capabilities: [], approval: { required: false },",
-    '  handler: async (_input, { artifacts }) => { appendFileSync(process.env.PLICO_MARKS, "called\\n"); await artifacts.write("reports/recovered.txt", String(Date.now())); return "saved"; },',
+    '  handler: async (_input, { artifacts }) => { appendFileSync(process.env.PLICO_MARKS, "called\\n"); await artifacts.write("reports/recovered.txt", String(Date.now())); await artifacts.move("reports/recovered.txt", "reports/final.txt"); return "saved"; },',
     "};",
   ].join("\n");
   await writeFile(join(root, "tools", "write.tool.ts"), toolSource);
@@ -311,6 +311,8 @@ it("replays staged artifact writes after a crash without rerunning the completed
     "tool.result",
     "artifact.workspace.created",
     "artifact.file.written",
+    "artifact.file.written",
+    "artifact.file.deleted",
     "run.completed",
   ]);
 });
