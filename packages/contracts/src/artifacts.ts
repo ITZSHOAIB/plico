@@ -24,6 +24,12 @@ export interface ArtifactVersion {
   contentHash: string;
   runId: string;
   createdAt: string;
+  /** The agent whose run made this version. */
+  agentId?: string;
+  /** Set when this version was copied or moved from another path. */
+  from?: string;
+  /** Set when this version deleted the path; `contentHash` is the last content it had. */
+  deleted?: true;
 }
 
 export interface ArtifactDiff {
