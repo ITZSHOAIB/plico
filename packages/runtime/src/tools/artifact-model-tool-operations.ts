@@ -158,3 +158,61 @@ function replaceFirst(content: string, search: string, replacement: string): str
   const index = content.indexOf(search);
   return `${content.slice(0, index)}${replacement}${content.slice(index + search.length)}`;
 }
+
+const maxSearchMatches = 100;
+const maxSearchLineLength = 200;
+
+interface SearchMatch {
+  path: string;
+  line: number;
+  text: string;
+}
+
+export async function searchFiles(
+  input: unknown,
+  artifacts: ToolArtifactContext,
+): Promise<{ matches: SearchMatch[]; truncated?: true }> {
+  const value = input as { pattern: string; glob?: string; caseSensitive?: boolean };
+  let pattern: RegExp;
+  try {
+    pattern = new RegExp(value.pattern, value.caseSensitive === false ? "i" : "");
+  } catch (error) {
+    throw new Error(
+      `Invalid search pattern: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+  const { files } = await listFiles(
+    { ...(value.glob === undefined ? {} : { glob: value.glob }), limit: Number.MAX_SAFE_INTEGER },
+    artifacts,
+  );
+  const matches: SearchMatch[] = [];
+  let bytes = 0;
+  for (const { path } of files) {
+    const file = await artifacts.read(path);
+    if (!file || file.content instanceof Uint8Array) continue;
+    for (const [index, line] of file.content.split("\n").entries()) {
+      if (!pattern.test(line)) continue;
+      const match = { path, line: index + 1, text: line.slice(0, maxSearchLineLength) };
+      bytes += Buffer.byteLength(JSON.stringify(match)) + 1;
+      if (matches.length === maxSearchMatches || bytes > maxReadBytes)
+        return { matches, truncated: true };
+      matches.push(match);
+    }
+  }
+  return { matches };
+}
+
+export async function deleteFile(
+  input: unknown,
+  artifacts: ToolArtifactContext,
+): Promise<{ path: string; version: number }> {
+  return artifacts.delete((input as { path: string }).path);
+}
+
+export async function moveFile(
+  input: unknown,
+  artifacts: ToolArtifactContext,
+): Promise<{ path: string; version: number }> {
+  const value = input as { from: string; to: string; overwrite?: boolean };
+  return artifacts.move(value.from, value.to, { overwrite: value.overwrite === true });
+}

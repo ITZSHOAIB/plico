@@ -11,9 +11,33 @@ import {
 import { transform } from "esbuild";
 import { SPECIFIER } from "./authoring.js";
 import { getProjectPaths, getProjectRelativePaths } from "./layout.js";
-import type { ValidationIssue } from "./types.js";
+import type { ArtifactToolName, ValidationIssue } from "./types.js";
 
-export const ARTIFACT_TOOL_NAMES = ["list_files", "read_file", "write_file", "edit_file"] as const;
+export const ARTIFACT_TOOL_NAMES: readonly ArtifactToolName[] = [
+  "list_files",
+  "read_file",
+  "write_file",
+  "edit_file",
+  "search_files",
+  "delete_file",
+  "move_file",
+];
+
+/** Offered when `artifacts.tools` is not set. */
+export const DEFAULT_ARTIFACT_TOOLS: readonly ArtifactToolName[] = [
+  "list_files",
+  "read_file",
+  "write_file",
+  "edit_file",
+];
+
+/** Change the workspace, so read-only access hides them. */
+export const ARTIFACT_WRITE_TOOLS: readonly ArtifactToolName[] = [
+  "write_file",
+  "edit_file",
+  "delete_file",
+  "move_file",
+];
 
 /** The built-in tool the agent calls to read a skill's full text. */
 export const SKILL_TOOL_NAME = "load_skill";

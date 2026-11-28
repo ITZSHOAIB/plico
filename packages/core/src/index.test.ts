@@ -112,6 +112,28 @@ describe("validateProject", () => {
     );
   });
 
+  it("keeps the artifact tools a project lists and rejects unknown names", async () => {
+    const root = await mkdtemp(join(tmpdir(), "plico-artifact-tools-"));
+    await writeValidProject(root, {
+      configBody:
+        'export default { schemaVersion: 1, name: "Demo", artifacts: { access: "read-write", tools: ["read_file", "search_files"] } };',
+    });
+    expect((await loadProject(root)).config.artifacts).toEqual({
+      access: "read-write",
+      tools: ["read_file", "search_files"],
+    });
+
+    await writeValidProject(root, {
+      configBody:
+        'export default { schemaVersion: 1, name: "Demo", artifacts: { access: "read-write", tools: ["read_file", "copy_file"] } };',
+    });
+    expect((await validateProject(root)).errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ message: expect.stringContaining("unknown: copy_file") }),
+      ]),
+    );
+  });
+
   it.each(ARTIFACT_TOOL_NAMES)(
     "reserves built-in artifact tool name %s for Plico",
     async (name) => {

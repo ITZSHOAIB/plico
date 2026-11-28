@@ -31,6 +31,7 @@ export type { ComposedInstructions } from "./instructions.js";
 export type { McpHttpServerConfig, McpServerConfig, McpStdioServerConfig, McpTool } from "./mcp.js";
 export type {
   AgentSchemas,
+  ArtifactToolName,
   LoadedProject,
   ProjectConfig,
   ProviderInput,

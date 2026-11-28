@@ -1,4 +1,5 @@
 export type {
+  ArtifactToolName,
   LoadedProject,
   ProjectConfig,
   ValidationIssue,
