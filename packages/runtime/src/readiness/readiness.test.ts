@@ -135,6 +135,21 @@ describe("checkReadiness", () => {
     });
   });
 
+  it("accepts approval policy for built-in artifact tools", async () => {
+    const root = await scaffold({
+      config:
+        'export default { schemaVersion: 1, name: "Demo", artifacts: { access: "read-write", tools: ["read_file", "delete_file"] }, approvals: { tools: { delete_file: "required" } } } as const;\n',
+    });
+
+    const report = await checkReadiness(root);
+
+    expect(
+      report.diagnostics.filter(
+        (d) => d.subsystem === "approvals.policy" && d.severity === "warning",
+      ),
+    ).toEqual([]);
+  });
+
   it("warns when approval policy refers to a tool that is not declared", async () => {
     const root = await scaffold({
       config:

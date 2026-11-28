@@ -120,3 +120,22 @@ it("bounds search_files output and marks it truncated", async () => {
   expect(search.matches[0]?.text).toHaveLength(200);
   expect(Buffer.byteLength(JSON.stringify(search))).toBeLessThanOrEqual(32 * 1024);
 });
+
+it("waits for approval before delete_file when approval policy requires it", async () => {
+  const root = await scaffold(`{ access: "read-write", tools: ${optIn} }`);
+  const config = join(root, "plico.config.ts");
+  await writeFile(
+    config,
+    `export default { schemaVersion: 1, name: "Demo", artifacts: { access: "read-write", tools: ${optIn} }, approvals: { tools: { delete_file: "required" } } };`,
+  );
+  const { run } = await runCalls(root, [
+    { name: "write_file", arguments: { path: "report.md", content: "Draft" } },
+    { name: "delete_file", arguments: { path: "report.md" } },
+  ]);
+
+  expect(run.status).toBe("waiting");
+  expect(run.events.find((event) => event.type === "approval.requested")?.payload).toMatchObject({
+    toolName: "delete_file",
+  });
+  expect(run.events.some((event) => event.type === "artifact.file.deleted")).toBe(false);
+});
