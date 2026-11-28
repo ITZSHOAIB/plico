@@ -3,7 +3,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { PlicoEventPayloads, ToolInspection } from "@plico-ai/contracts";
+import type { ArtifactVersion, PlicoEventPayloads, ToolInspection } from "@plico-ai/contracts";
 import {
   createSqliteEngine,
   createSqliteEventStore,
@@ -446,6 +446,31 @@ it("keeps the /v1 response shapes stable", async () => {
       mimeType: "text/plain",
     }),
     "Binary artifact content": shapeOf({ encoding: "base64", data: "AP8K" }),
+    "Copied artifact.file.written payload": shapeOf({
+      path: "copy.md",
+      content: "body",
+      mimeType: "text/plain",
+      contentHash: "hash",
+      version: 1,
+      from: "legacy.md",
+      agentId: "writer",
+    } satisfies PlicoEventPayloads["artifact.file.written"]),
+    "artifact.file.deleted payload": shapeOf({
+      path: "legacy.md",
+      version: 2,
+      agentId: "writer",
+    } satisfies PlicoEventPayloads["artifact.file.deleted"]),
+    "Artifact version (copied or deleted)": shapeOf({
+      path: "copy.md",
+      mimeType: "text/plain",
+      version: 2,
+      contentHash: "hash",
+      runId: "run-1",
+      createdAt: "2026-11-28T00:00:00.000Z",
+      agentId: "writer",
+      from: "legacy.md",
+      deleted: true,
+    } satisfies ArtifactVersion),
     "POST /v1/threads": shapeOf(createdThread),
     "PATCH /v1/threads/:id": shapeOf(renamed),
     "POST /v1/threads/:id/messages": shapeOf(posted),
