@@ -1,0 +1,79 @@
+---
+title: Structured output
+description: Declare an output schema and every run returns validated JSON. Declare an input schema to accept typed input.
+icon: Braces
+---
+
+An agent can declare structured output with an `output` schema. Plico then requires a validated
+JSON result before a run completes. An `input` schema does the same for what a run accepts.
+Agents without schemas behave as before: their result is text.
+
+## Declare the schemas
+
+Put the schemas in `agent.md` frontmatter as JSON Schema:
+
+```md title="agent.md"
+---
+output:
+  type: object
+  additionalProperties: false
+  required: [summary]
+  properties:
+    summary:
+      type: string
+---
+Summarize the incoming request.
+```
+
+`plico.config.ts` accepts the same `input` and `output` keys, as JSON Schema or Zod 4. The schema
+in `agent.md` wins when both are set. `plico validate` rejects a value that is not a valid schema.
+Each agent in `agents/` can declare its own; see [Specialists and workflows](/docs/multi-agent).
+
+## The result
+
+The final `run.completed` event and the result of `runProject` include `structuredOutput`, with the
+value as JSON. `output` remains text for existing consumers. `GET /v1/runs/<run-id>` and
+`GET /v1/runs` include `structuredOutput` too. On the command line, `plico run --json` prints it.
+
+## How the model returns it
+
+`anthropic`, `google` and `openai` receive an object output schema through their native structured
+response format. Choose a model that supports that format.
+
+`openai-compatible`, project provider modules, and schemas for arrays or primitive values use
+Plico's `submit_result` tool with `{ result: value }` instead. The `submit_result` name is reserved
+for agents that declare an output schema.
+
+Plico validates the final value in both paths. On the tool path, an invalid or missing submission
+gets one repair turn, within `model.maxSteps`. Another failure ends the run with an
+`output.validation` diagnostic. Invalid native output fails validation too.
+
+Scripted and dry runs with an output schema must produce final text containing valid JSON that
+matches the schema. They have no repair turn.
+
+The output schema is pinned when a run starts, so editing the project while a run waits does not
+change the result it must return. See [Durable execution](/docs/durable-execution#what-a-resumed-run-keeps).
+
+## Typed input
+
+With an `input` schema, a run is rejected when its input does not match, before anything is
+recorded. The error is `input.invalid` (HTTP 400) and lists each problem, such as
+`ticket: expected string`.
+
+- **CLI:** `plico run --input '<json>'` or `--input-file <path>`. Input problems are reported before
+  the model provider is checked.
+- **HTTP:** post `{ "input": { ... } }` to `POST /v1/runs` or to a thread's messages, with
+  `content` optional.
+- **Backend:** pass `{ input }` in the options of `plico.threads.send`.
+
+The model sees `content` followed by the input as JSON, or the JSON alone. An agent without an
+`input` schema refuses `input`.
+
+## Discover the schemas
+
+`GET /v1/schemas` returns the declared `input` and `output` as JSON Schema, so clients can build a
+form or parse the result. Each is omitted when not declared. It is served on a
+[mounted, scoped API](/docs/backend) too.
+
+Studio shows the declared schemas under **Instructions** and a run's validated result in the run
+inspector. `plico readiness` reports a `run.output` diagnostic when an output schema is declared.

@@ -88,7 +88,7 @@ When the model calls `close_ticket`, the run pauses and Studio asks a person to 
 
 Declare an `output` schema in `agent.md` frontmatter or `plico.config.ts` to require a validated
 structured result. The final `run.completed` event and run result include `structuredOutput`;
-`output` stays text. `GET /v1/schemas` lets clients discover the declared shapes. See [run schemas](https://plico.sohab.dev/docs/project-layout#agentmd-frontmatter).
+`output` stays text. `GET /v1/schemas` lets clients discover the declared shapes. See [Structured output](https://plico.sohab.dev/docs/structured-output).
 
 **Specialists and workflows** are optional. One `agent.md` is a complete agent. When it outgrows
 one set of instructions, add `agents/researcher.md` and list it under `agents:` in `agent.md`
@@ -139,8 +139,10 @@ remote auth (OAuth) remains out of scope. See
 
 - [Quickstart](https://plico.sohab.dev/docs/quickstart): scaffold, run, and approve a tool call
 - [Project layout](https://plico.sohab.dev/docs/project-layout), [Tools](https://plico.sohab.dev/docs/tools), [Providers](https://plico.sohab.dev/docs/providers)
-- [Approvals](https://plico.sohab.dev/docs/approvals), [Evals](https://plico.sohab.dev/docs/evals), [Events](https://plico.sohab.dev/docs/events), [Upgrading](https://plico.sohab.dev/docs/upgrading), and [how Plico compares](https://plico.sohab.dev/docs/compare)
-- [Embed in a backend](https://plico.sohab.dev/docs/backend) and the [HTTP API](https://plico.sohab.dev/docs/http-api)
+- [Skills](https://plico.sohab.dev/docs/skills), [Structured output](https://plico.sohab.dev/docs/structured-output) and the [configuration reference](https://plico.sohab.dev/docs/configuration)
+- [Human-in-the-loop approvals](https://plico.sohab.dev/docs/approvals), [Evals and testing](https://plico.sohab.dev/docs/evals), [Event log](https://plico.sohab.dev/docs/events), [Upgrading](https://plico.sohab.dev/docs/upgrading), and [how Plico compares](https://plico.sohab.dev/docs/compare)
+- [Durable execution](https://plico.sohab.dev/docs/durable-execution), [Streaming](https://plico.sohab.dev/docs/streaming), [Cancel runs](https://plico.sohab.dev/docs/cancel) and [Readiness checks](https://plico.sohab.dev/docs/readiness)
+- [Embed in a backend](https://plico.sohab.dev/docs/backend), [Scope and metadata](https://plico.sohab.dev/docs/access) and the [HTTP API](https://plico.sohab.dev/docs/http-api)
 - [Example: a refund agent](https://plico.sohab.dev/docs/refund-agent) and [`examples/internal-ops-agent`](examples/internal-ops-agent), complete projects
 - [Build with an AI coding agent](https://plico.sohab.dev/docs/agents): `llms.txt`, a scaffolded `AGENTS.md` and a Claude skill
 

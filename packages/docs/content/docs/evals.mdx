@@ -1,6 +1,6 @@
 ---
-title: Evals
-description: Test cases written in Markdown, replayed in CI with no model and no API key.
+title: Evals and testing
+description: Test your agent with eval cases in Markdown. Replay them in CI with a mock model and mocked tools, or run them live with an LLM judge.
 icon: FlaskConical
 ---
 
@@ -214,7 +214,8 @@ model response of the run), the case's `input`, and its `expect` block as `expec
 
 ## The script
 
-The steps are the same ones `plico run --dry --script` takes, so you can try a case on its own:
+The script mocks the model and the tools: each step stands in for something the model would say
+or a tool would return, so a scripted case needs no model and runs tool code only where a step asks for it. The steps are the same ones `plico run --dry --script` takes, so you can try a case on its own:
 `plico run --dry --script evals/refund-approved.script.json .`.
 
 | Step | Fields |

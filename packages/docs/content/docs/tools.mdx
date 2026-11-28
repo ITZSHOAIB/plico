@@ -1,6 +1,6 @@
 ---
 title: Tools
-description: Write typed tools in TypeScript with defineTool.
+description: Tool calling with typed TypeScript tools written with defineTool, plus allowlisted MCP tools.
 icon: Wrench
 ---
 
@@ -313,9 +313,20 @@ A tool can read, write, list, copy, move, and delete artifacts with `ctx.artifac
 `read(path)`, `write(path, content, { mimeType })`, `list()`, `copy(from, to)`,
 `move(from, to)`, and `delete(path)`. See [Artifacts](/docs/artifacts).
 
-## Host context
+## Request context
 
-When a host app starts a run with a `context` (see [Threads](/docs/threads#host-data-metadata-and-context)),
+When a host app starts a run with a `context` (see [Scope and metadata](/docs/access#request-context)),
 the handler receives it as `ctx.context`, such as `{ userId: "u-1" }`. It is `undefined` when
 the host passed none, and it is the same value after a restart. Plico records it in the run's
 event log, so keep secrets out of it and look them up inside the tool.
+
+## Abort signal
+
+`ctx.signal` is an `AbortSignal` that aborts when the run is cancelled. Pass it to `fetch` or a
+child process so a long tool call stops early. See [Cancel runs](/docs/cancel#in-a-tool).
+
+## Idempotency key
+
+`ctx.idempotencyKey` names the tool call and stays the same if the call runs again after a crash.
+Pass it to an API that accepts an idempotency key so a repeat does not act twice. See
+[Durable execution](/docs/durable-execution#idempotency-keys).

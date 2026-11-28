@@ -1,0 +1,51 @@
+---
+title: Skills
+description: Agent Skills as folders of Markdown. The agent sees each skill's description and loads the full text on demand.
+icon: Sparkles
+---
+
+A skill is a folder in `skills/` with a `SKILL.md` file, the same layout as the Agent Skills
+standard. Use a skill for instructions the agent needs only for some requests, so they stay out of
+the prompt until they apply.
+
+## Write a skill
+
+`SKILL.md` starts with a frontmatter block holding a `description`: when the agent should use the
+skill. The skill name is the folder name.
+
+```md title="skills/triage/SKILL.md"
+---
+description: Review incoming work items and choose the smallest safe next step.
+---
+# Triage
+
+Review the item, then record the outcome.
+```
+
+Extra files can sit beside `SKILL.md`. Plico does not read or run them yet.
+
+## Loading on demand
+
+The composed instructions list each skill by name and description only. When a skill applies, the
+agent calls the built-in `load_skill` tool with its name and gets the full text.
+
+That call is recorded as `tool.call` and `tool.result` events, so it shows in the Studio timeline
+and replays the same content after a restart. `load_skill` only returns files from `skills/`, and
+no project tool can use that name.
+
+An agent's `skills` frontmatter key limits which skills it may load; by default it may load every
+skill. See [Specialists and workflows](/docs/multi-agent#agent-frontmatter).
+
+## Validation
+
+`plico validate` rejects:
+
+- a skill with no `description`,
+- a skill folder with no `SKILL.md`,
+- a flat `skills/<name>.md` file, with a message naming where to move it.
+
+## Editing skills during a run
+
+A run keeps the instructions and skills it started with. Edit a skill while a run waits and it
+continues with the old text; only new runs use the edit. See
+[Durable execution](/docs/durable-execution#what-a-resumed-run-keeps).

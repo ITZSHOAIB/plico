@@ -1,0 +1,107 @@
+---
+title: Durable execution
+description: Runs survive a crash or restart. Recorded steps replay instead of running again, and a waiting run holds no process.
+icon: History
+---
+
+Plico runs every run with durable execution. Each model call and tool call is a **step** whose
+result is recorded once. If the process dies, the run resumes from its recorded steps instead of
+starting over, and a run that waits for a person holds no process while it waits.
+
+The engine uses the same SQLite database as the event log, `.plico/plico.sqlite` by default. No
+workflow service or queue is involved.
+
+## Steps and the journal
+
+A run's loop calls the model, then the tools it asked for, then the model again. Each call is one
+named step, such as `model:0` or `tool:0:1`. When a step finishes, its result goes into the
+engine's journal. On a resume, a recorded step returns its recorded result without running, so the
+model is not called again and a finished tool does not run twice.
+
+The journal only decides where a run resumes. What the run did is in the
+[event log](/docs/events).
+
+A step runs at least once. A process that dies inside a step runs that step again on recovery.
+Steps that have side effects need an idempotency key.
+
+## Idempotency keys
+
+Every tool handler receives `ctx.idempotencyKey`. It names the tool call and stays the same when
+the call runs again after a crash. Pass it to any API that accepts an idempotency key, so a repeat
+does not act twice:
+
+```ts title="tools/issue-refund.tool.ts"
+import { defineTool } from "@plico-ai/sdk";
+import { z } from "zod";
+import { payments } from "../lib/payments.js";
+
+export default defineTool({
+  name: "issue_refund",
+  description: "Refund an order.",
+  inputSchema: z.object({ orderId: z.string() }),
+  capabilities: ["payments:write"],
+  approval: { required: true },
+  handler: async ({ orderId }, ctx) =>
+    payments.refund({ orderId }, { idempotencyKey: ctx.idempotencyKey, signal: ctx.signal }),
+});
+```
+
+Artifact writes from `ctx.artifacts` are staged with the tool step, so a recovered run reuses its
+recorded write. See [Artifacts](/docs/artifacts).
+
+## Retries
+
+A model call that fails with a retryable provider error is retried inside its step. Set the limits
+under `model` in `plico.config.ts`:
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `model.retries` | `2` | Extra attempts for one model call. |
+| `model.retryDelayMs` | `100` | Delay before the first retry. It doubles on each retry. |
+
+Each attempt writes a `model.attempt` event. Retries stay off inside the provider adapter, so the
+engine is the only place that retries. Tool steps are not retried; a tool error goes back to the
+model instead (see [Tools](/docs/tools#when-a-tool-call-fails)).
+
+## Recovery after a restart
+
+A worker holds a run under a **lease** and renews it while it is alive. A worker that stalls past
+its lease loses the run, and another worker may claim it and repeat its current step. Set the lease
+length with `execution.leaseMs`; the default is `30000` (30 seconds).
+
+`plico serve` and `createPlico` recover interrupted runs when they start, then resume runs that
+were queued but not yet started. A queued thread run resumes only for the same project and provider
+account. A model change alone does not prevent recovery. A mismatched account leaves the message
+queued rather than sending its content to a different account.
+
+`plico serve --inspect` recovers nothing, so a read-only Studio cannot take runs from the backend
+that owns the database. See [Use Plico from your backend](/docs/backend#run-studio-beside-your-app).
+
+## Waiting runs
+
+A run that needs something from outside, such as an [approval](/docs/approvals), records the wait
+and stops with `run.waiting`. Its status is `waiting`. Nothing executes while it waits, and no
+process has to stay up. When the decision arrives, the engine replays the run from its recorded
+steps up to the wait and carries on. A wait can have a timeout; approvals use `approvals.timeoutMs`,
+30 minutes by default.
+
+## What a resumed run keeps
+
+A run is pinned to the project as it was when it started:
+
+- **Instructions and skills.** Edit `agent.md` or a skill while a run waits and it continues with
+  the old text. Only new runs use the edit. A waiting run also resumes if `agent.md` or a skill is
+  now invalid.
+- **Output schema.** The `output` schema is pinned at the start, so editing it does not change the
+  result a waiting run must return. See [Structured output](/docs/structured-output).
+- **Tool code.** Plico records a hash of the TypeScript files in `tools/`. If any of them changed
+  while a run waited, the run ends with `run.failed` before the tool runs, because Plico will not
+  run different code from what the person approved. The message starts with
+  `Project changed during run`.
+
+To clear a run that cannot continue, cancel it. See [Cancel runs](/docs/cancel).
+
+## Traces
+
+A run that waits or recovers continues in a new `plico.run` span, linked to the span of the
+execution before it. See [Observability and tracing](/docs/tracing#waiting-and-recovered-runs).

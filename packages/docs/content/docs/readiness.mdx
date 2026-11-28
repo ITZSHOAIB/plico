@@ -1,0 +1,64 @@
+---
+title: Readiness checks
+description: A production readiness check, like a doctor command, for keys, providers, tools, MCP servers, evals, storage and Studio.
+icon: ListChecks
+---
+
+`plico validate` checks that the project files are well formed. `plico readiness` goes further: it
+checks what a real run needs, such as model keys, a writable database, reachable MCP servers and
+fresh eval results.
+
+```bash
+npx plico readiness .
+```
+
+The report groups diagnostics by subsystem. An excerpt:
+
+```text
+✓ project.structure
+  OK    [plico.config.ts] Project is valid
+✓ env.loaded
+  OK    Environment variables loaded from .env.
+! provider.credentials
+  WARN  Set ANTHROPIC_API_KEY to run the configured model.
+! evals.results
+  WARN  Eval fixtures changed since the latest run. Run plico eval to refresh results.
+
+14 ok, 2 warning(s), 0 error(s)
+```
+
+Each diagnostic has a severity (`ok`, `warning` or `error`), a subsystem and a message, and
+sometimes the file it points at. `plico readiness` exits 1 when there is an error and 0 otherwise,
+so warnings do not fail CI. A missing model key is a warning, because dry runs and scripted evals
+still work without it. `--json` prints the full report, and `--db <path>` checks a database
+other than `.plico/plico.sqlite`. Like `plico run`, it loads `.env` from the project folder.
+
+The same report is served at `GET /v1/readiness` and shown in Studio's **Readiness** view and
+**Overview**.
+
+## Checks
+
+| Subsystem | What it checks |
+| --- | --- |
+| `project.structure` | The project loads and validates. Validation warnings show here too. |
+| `env.loaded` | Whether a `.env` file was loaded. Values are never printed. |
+| `provider.config` | Whether a `model` is configured. Without one, only dry runs and scripted evals work. |
+| `provider.credentials` | The key variable of the project model and of every agent's `model` override is set. A project provider module that supplies its own key passes. |
+| `run.output` | An output schema is declared, so final results are validated. See [Structured output](/docs/structured-output). |
+| `artifacts.access` | The `artifacts.access` mode and the artifact tools the model is offered. |
+| `tools.discovery` | Each `.tool.ts` file loads and its schema is valid, and names are unique. Warns when there are no tools. |
+| `approvals.policy` | Every tool named in `approvals.tools` exists, and no `"none"` override tries to lift a tool's own requirement. Built-in artifact tools can be gated too. |
+| `agents.tools` | A delegated specialist or a supervisor with no `tools` list inherits tools that need approval. See [Specialists and workflows](/docs/multi-agent#agent-frontmatter). |
+| `mcp.<serverId>` | A short probe connects to each configured MCP server and checks that it advertises every allowlisted tool. |
+| `evals.fixtures` | `evals/` exists and has cases. |
+| `evals.results` | The latest `plico eval` report exists, passed, and is newer than the case files. |
+| `evals.comparison` | The latest two reports were graded by the same judge. |
+| `evals.judge` | Cases with judged checks have a judge model and its key, and warn when the agent grades its own answers. See [Evals](/docs/evals#the-judge). |
+| `threads.store` | The thread store and run store share one database. Thread runs cannot start otherwise. |
+| `persistence.storage` | The database, or its folder when it does not exist yet, is writable. |
+| `artifacts.workspace` | The `artifacts/` folder exists. Artifacts a run writes are stored in the event log, not in this folder. |
+| `server.config` | The project config loads for `plico serve`. |
+| `studio.assets` | The bundled Studio is built and can be served by `plico serve --studio`. |
+
+Readiness connects to configured MCP servers, so it can take a few seconds per server. Each probe
+gives up after 5 seconds. `plico validate` stays offline.

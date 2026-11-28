@@ -36,87 +36,20 @@ MCP tools through the approval policy. See [MCP configuration](/docs/tools#mcp-c
 
 `agent.md` may start with a `---` YAML frontmatter block. Plico strips it before the instructions
 go to the model, and `plico validate` warns on keys it does not know. Invalid YAML is an error.
-
-| Key      | Value                                                                    |
-| -------- | ------------------------------------------------------------------------ |
-| `input`  | JSON Schema for what the agent accepts. Optional.                        |
-| `output` | JSON Schema for the structured result the agent returns. Optional.       |
-
-`agent.md` also takes the agent keys every agent file shares: `description`, `model`, `tools`,
-`skills`, `agents`, `artifacts` and `maxDelegations`. See
-[Specialists and workflows](/docs/multi-agent#agent-frontmatter).
-
-```md title="agent.md"
----
-output:
-  type: object
-  additionalProperties: false
-  required: [summary]
-  properties:
-    summary:
-      type: string
----
-Summarize the incoming request.
-```
-
-`plico.config.ts` accepts the same `input` and `output` keys, as JSON Schema or Zod 4; the schema
-in `agent.md` wins when both are set. `plico validate` rejects a value that is not a valid schema. A run is rejected when its input does not match the `input` schema, in the API and in
-`plico run --input`.
-
-An `output` schema requires a validated structured result before the run completes. The final
-`run.completed` event and the result of `runProject` include `structuredOutput`, with the value as
-JSON. `output` remains text for existing consumers. Agents without schemas behave as before.
-`GET /v1/runs/<run-id>` and `GET /v1/runs` include `structuredOutput` too, and `GET /v1/schemas`
-returns the declared schemas as JSON Schema so clients can discover them.
-
-Native providers receive an object output schema through their structured response format.
-Other providers, and schemas for arrays or primitive values, use Plico's `submit_result` tool
-with `{ result: value }`. An invalid or missing submission gets one repair turn, within
-`model.maxSteps`; another failure ends the run with an `output.validation` diagnostic.
-Invalid native output fails validation too. The `submit_result` tool name is reserved for
-agents that declare an output schema.
-
-Scripted and dry runs with an output schema must produce final text containing valid JSON that
-matches the schema. They have no model repair turn. The output schema is pinned when a run starts,
-so editing the project while it waits does not change the result it must return.
-
-Studio shows the declared schemas under Instructions and a run's validated result in the run
-inspector. On the command line, use `plico run --json`.
-`plico readiness` reports a `run.output` diagnostic when an output schema is declared.
+It takes `input` and `output` schemas (see [Structured output](/docs/structured-output)) and the
+agent keys every agent file shares: `description`, `model`, `tools`, `skills`, `agents`,
+`artifacts` and `maxDelegations`. The [configuration reference](/docs/configuration#agentmd-frontmatter)
+lists them all.
 
 ## Skills
 
-A skill is a folder in `skills/` with a `SKILL.md` file, the same layout as the Agent Skills
-standard. `SKILL.md` starts with a frontmatter block holding a `description`: when the agent
-should use the skill. The skill name is the folder name. Extra files can sit beside `SKILL.md`;
-Plico does not read or run them yet.
-
-```md title="skills/triage/SKILL.md"
----
-description: Review incoming work items and choose the smallest safe next step.
----
-# Triage
-
-Review the item, then record the outcome.
-```
-
-The instructions list each skill by name and description only. When a skill applies, the agent
-calls the built-in `load_skill` tool with its name and gets the full text. That call is recorded
-as `tool.call` and `tool.result` events, so it shows in the Studio timeline and replays the same
-content after a restart. `load_skill` only returns files from `skills/`, and no project tool can
-use that name. `plico validate` rejects a skill with no description, a skill folder with no `SKILL.md`, and a
-flat `skills/<name>.md` file, with a message naming where to move it.
-
-A run keeps the instructions and skills it started with. If you edit `agent.md` or a skill while a
-run waits for an approval, the run continues with the old text and only new runs use the edit.
-A waiting run also resumes if `agent.md` or a skill is now invalid. Plico records a hash of the
-TypeScript files in `tools/`, and a change to any of them while a run waits ends it with
-`run.failed` before the tool runs.
+A skill is a folder in `skills/` with a `SKILL.md` file. The agent sees each skill's description
+and loads the full text on demand. See [Skills](/docs/skills).
 
 ## Configuration
 
-Wrap the config in `defineConfig` from `@plico-ai/sdk` to get editor types. It returns its
-argument unchanged, and Plico finds it without a `node_modules` in the project.
+`plico.config.ts` default-exports the project config. Wrap it in `defineConfig` from
+`@plico-ai/sdk` to get editor types:
 
 ```ts title="plico.config.ts"
 import { defineConfig } from "@plico-ai/sdk";
@@ -128,22 +61,4 @@ export default defineConfig({
 });
 ```
 
-See [Model providers](/docs/providers) for the `model` settings.
-
-Set `entry` to the ID of an agent or workflow to start runs with it instead of `main`. See
-[Specialists and workflows](/docs/multi-agent).
-
-The config can import local TypeScript modules and the project's installed packages, such as
-`zod` for `input` and `output` schemas. Plico reads imported local files again on each load.
-
-Set `artifacts.access` to `read-write`, `read-only`, or `off`, and optionally
-`artifacts.tools` to the list of artifact tools, to control which artifact tools the
-model sees. See [Artifacts](/docs/artifacts).
-
-Set `threads.title` to `model` to have the model write thread titles, or add an optional
-`threads/title.ts` that default-exports a function from messages to a title. See
-[Threads](/docs/threads#model-written-and-custom-titles).
-
-Set `evals.judge` to a `provider:model`, such as `openai:gpt-5-mini`, to choose the model that
-grades eval criteria, rubrics and factuality. Without it, the agent's own model judges. See
-[Evals](/docs/evals#the-judge).
+Every key, with its type and default, is in the [configuration reference](/docs/configuration).

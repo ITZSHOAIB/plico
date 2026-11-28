@@ -1,0 +1,139 @@
+---
+title: Configuration reference
+description: Every plico.config.ts key and agent.md frontmatter key, with its type and default.
+icon: Settings
+---
+
+`plico.config.ts` is the anchor of a project. It default-exports one object. Wrap it in
+`defineConfig` from `@plico-ai/sdk` to get editor types; `defineConfig` returns its argument
+unchanged, and Plico finds it without a `node_modules` in the project.
+
+```ts title="plico.config.ts"
+import { defineConfig } from "@plico-ai/sdk";
+
+export default defineConfig({
+  schemaVersion: 1,
+  name: "My agent",
+  model: { provider: "anthropic", name: "claude-sonnet-5-5" },
+});
+```
+
+The config can import local TypeScript modules and the project's installed packages, such as
+`zod` for `input` and `output` schemas. Plico reads imported local files again on each load.
+`plico validate` reports a key with the wrong type.
+
+## Project
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `schemaVersion` | integer | required | Version of the config format. Use `1`. |
+| `name` | string | required | The project name. Recorded on `run.started`. |
+| `description` | string | none | Free text about the project. Served by `GET /v1/project`. |
+| `template` | string | none | The starter the project came from. `create-plico` writes `"internal-ops"`. |
+| `entry` | string | `"main"` | The agent or workflow a run starts with when the caller picks none. See [Specialists and workflows](/docs/multi-agent). |
+
+## model
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `model.provider` | string | none | `anthropic`, `google`, `openai`, `openai-compatible`, or the name of a file in `providers/`. See [Model providers](/docs/providers). |
+| `model.name` | string | none | The model name the provider expects. |
+| `model.baseURL` | string | provider's own | Endpoint for `openai` and `openai-compatible`. `OPENAI_BASE_URL` is the fallback. |
+| `model.apiKeyEnv` | string | provider's usual variable | Environment variable that holds the key. |
+| `model.maxSteps` | integer | `10` | Model turns per run. A run that reaches the limit fails with `Maximum steps reached`. |
+| `model.retries` | integer | `2` | Extra attempts for a model call that fails with a retryable error. See [Durable execution](/docs/durable-execution#retries). |
+| `model.retryDelayMs` | integer | `100` | Delay before the first retry. It doubles on each retry. |
+
+Without `model`, a project runs only with `plico run --dry` and scripted evals.
+
+## input and output
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `input` | JSON Schema or Zod 4 | none | Shape of the typed input a run accepts. |
+| `output` | JSON Schema or Zod 4 | none | Shape of the structured result a run must return. |
+
+The same keys in `agent.md` frontmatter win over the config. See
+[Structured output](/docs/structured-output).
+
+## approvals
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `approvals.default` | `"none"` or `"required"` | `"none"` | Policy for tools with no override. |
+| `approvals.tools` | map of tool name to `"none"` or `"required"` | none | Per-tool override. It can add a requirement but never remove one a tool declares. |
+| `approvals.timeoutMs` | integer | `1800000` (30 minutes) | How long a run waits for a decision before it fails. |
+
+See [Human-in-the-loop approvals](/docs/approvals).
+
+## artifacts
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `artifacts.access` | `"read-write"`, `"read-only"` or `"off"` | `"read-write"` | Which artifact tools the model sees. `off` hides them; `ctx.artifacts` still works in project tools. |
+| `artifacts.tools` | list of artifact tool names | `list_files`, `read_file`, `write_file`, `edit_file` | The artifact tools offered before `access` narrows them. Add `search_files`, `delete_file` or `move_file` to opt in. |
+
+See [Artifacts](/docs/artifacts#model-facing-tools).
+
+## execution
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `execution.leaseMs` | integer | `30000` | How long a worker holds a run before another worker may claim it. See [Durable execution](/docs/durable-execution#recovery-after-a-restart). |
+
+## threads
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `threads.title` | `"keywords"` or `"model"` | `"keywords"` | How threads get their title. A `threads/title.ts` file takes priority. See [Threads](/docs/threads#model-written-and-custom-titles). |
+
+## evals
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `evals.judge` | `"provider:model"` | the agent's own model | The model that grades eval criteria, rubrics and factuality. See [Evals](/docs/evals#the-judge). |
+
+## mcpServers
+
+`mcpServers` maps a server ID to a tool source with an explicit allowlist. Loading and validation
+never connect to the server.
+
+| Key | Type | Meaning |
+| --- | --- | --- |
+| `transport` | `"stdio"` or `"streamable-http"` | How Plico reaches the server. |
+| `command`, `args` | string, list of strings | stdio only. The process to start. |
+| `env` | list of variable names | stdio only. Host variables passed to the process. |
+| `url` | string | Streamable HTTP only. The server endpoint. |
+| `headersEnv` | map of header name to variable name | Streamable HTTP only. Each header's value comes from that variable. |
+| `tools` | list of strings | Required. Exact tool names to allow. |
+| `callTimeoutMs` | integer | Deadline for one call, 30 seconds by default. |
+| `replayOnCrash` | list of strings | Allowlisted tools whose interrupted calls may run again after a crash. |
+
+See [MCP configuration](/docs/tools#mcp-configuration).
+
+## agent.md frontmatter
+
+`agent.md` may start with a `---` YAML block. Plico strips it before the instructions go to the
+model, and `plico validate` warns on keys it does not know. Invalid YAML is an error. Every agent
+file in `agents/` takes the same keys.
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `input`, `output` | none | JSON Schema for typed input and structured output. They win over the config. |
+| `description` | none | When to use this agent. Required when another agent delegates to it. |
+| `model` | the project `model` | A partial override; it takes the same keys as the project `model`. |
+| `tools` | every project tool | The tools this agent may call. `tools: []` gives it none. |
+| `skills` | every skill | The skills this agent may load. |
+| `agents` | none | The specialists this agent may delegate to. |
+| `artifacts` | the project's `artifacts.access` | Can only narrow it, such as `read-only`. |
+| `maxDelegations` | `8` | Delegations per run of this agent. |
+
+See [Specialists and workflows](/docs/multi-agent#agent-frontmatter).
+
+## Other project files
+
+| File | Meaning |
+| --- | --- |
+| `.env` | Keys loaded by `plico run`, `plico serve` and `plico readiness`. A variable set in the shell wins. |
+| `providers/<name>.ts` | A custom model provider. See [Model providers](/docs/providers#other-providers). |
+| `threads/title.ts` | A function from messages to a thread title. |

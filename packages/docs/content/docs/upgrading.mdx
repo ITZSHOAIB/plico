@@ -16,7 +16,7 @@ Plico is a developer preview, so `0.x` versions follow these rules:
 - **The HTTP API under `/v1` takes additive changes only.** New routes, fields and event types can
   appear. Nothing is removed or renamed under `/v1`.
 - **The TypeScript exports can change in any `0.x` minor release.** That covers `@plico-ai/sdk`
-  (`defineTool`, `defineConfig`) and `createPlico` from `@plico-ai/server`. Breaking changes are
+  (`defineTool`, `defineConfig`, `defineProvider`) and `createPlico` from `@plico-ai/server`. Breaking changes are
   marked in the release notes.
 - **Patch releases fix bugs and do not break either.**
 
@@ -49,11 +49,9 @@ Copy `.plico/plico.sqlite` before you upgrade a database that holds runs you car
 ## Runs that are waiting
 
 A run waiting for an [approval](/docs/approvals) can stay parked across a restart or an upgrade.
-Plico prefers to stop a run over continuing it differently from what a person approved:
-
-- A resumed run keeps the instructions and skills it started with, so editing `agent.md` or a
-  skill does not change it.
-- A resumed run whose TypeScript tools changed ends with `run.failed` before the tool runs.
+Plico prefers to stop a run over continuing it differently from what a person approved: it keeps
+the instructions and skills it started with, and it fails if its tool code changed. See
+[Durable execution](/docs/durable-execution#what-a-resumed-run-keeps).
 
 The simplest upgrade path is to decide or cancel waiting runs first. List them with `plico runs`
 and look for the `waiting` status, or open Studio.
@@ -69,7 +67,7 @@ plico cancel <run-id> .           # cancel it
 ```
 
 The same is `POST /v1/runs/<run-id>/cancel` over HTTP, and `plico.runs.cancel(runId)` from your
-backend. A cancelled run writes `run.cancelled` and keeps its events.
+backend. A cancelled run writes `run.cancelled` and keeps its events. See [Cancel runs](/docs/cancel).
 
 ## Your project files
 

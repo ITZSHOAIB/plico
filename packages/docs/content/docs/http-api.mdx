@@ -28,7 +28,7 @@ match in scheme, host and port, so behind a TLS proxy the host app also passes
 `publicOrigin: "https://its.host"`.
 
 Approval signals sent to `POST /v1/runs/<run-id>/signal` have any `context` dropped, so a client
-cannot say who decided. See [Threads](/docs/threads#host-data-metadata-and-context).
+cannot say who decided. See [Scope and metadata](/docs/access#request-context).
 
 ## Cancel a run
 
@@ -36,6 +36,7 @@ Cancel an active persisted run with `POST /v1/runs/<run-id>/cancel` or
 `plico cancel <run-id> <project>`. Pressing Ctrl+C during `plico run` also cancels
 that run. Cancelling a run cancels its child runs. Cancelling a child run on its own answers 409
 `run.child`; cancel its root instead.
+See [Cancel runs](/docs/cancel).
 
 ## Select an agent or workflow
 
@@ -89,7 +90,7 @@ Every route is under `/v1`. Errors are JSON with an `error.code` and `error.mess
 | `GET /v1/runs` | List root runs, newest first. `?parentRunId=<id>` lists that run's child runs, oldest first. |
 | `GET /v1/runs/<run-id>` | One run, with `structuredOutput` when the agent declares an output schema. |
 | `GET /v1/runs/<run-id>/events` | The run's events. `?after=<sequence>` returns only newer ones. See [Events](/docs/events). |
-| `GET /v1/runs/<run-id>/events/stream` | The same events as Server-Sent Events. |
+| `GET /v1/runs/<run-id>/events/stream` | The same events as Server-Sent Events. See [Streaming](/docs/streaming). |
 | `POST /v1/runs/<run-id>/cancel` | Cancel a run. |
 | `POST /v1/runs/<run-id>/signal` | Send a signal, such as an [approval](/docs/approvals) decision. A child run's approval can be sent to the child or its root. |
 | `GET /v1/runs/<run-id>/workspace` | The run's artifact files and versions. Sub-routes `/files/<path>`, `/diffs`, `/exports` and `/snapshots/<id>` are in [Artifacts](/docs/artifacts). |
