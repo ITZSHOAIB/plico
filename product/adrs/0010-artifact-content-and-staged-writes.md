@@ -31,3 +31,13 @@ If a handler fails or is cancelled, its staged writes are discarded; the handler
 - The SQLite schema migrates existing text content to BLOBs without rewriting event meaning or invalidating recorded runs.
 - Content hashes are computed from the raw UTF-8 bytes for strings and raw bytes for `Uint8Array` values.
 - The same staged write mechanism is used by provider-invoked TypeScript tools and scripted tool execution. Model-facing artifact tools, artifact access settings, and thread workspace HTTP routes are separate slices of #142.
+
+## Amendment (2026-11-28): copy, move and delete
+
+Epic #140 adds three staged operations to the tool context and opt-in model tools.
+
+- A copy appends `artifact.file.written` for the target with `from` set to the source path and the source's content hash, so no new body is stored. A move is a copy followed by a delete of the source.
+- A delete appends `artifact.file.deleted { path, version }`. It takes the path's next version, like an overlay whiteout, so version numbers never repeat and earlier versions stay readable.
+- Copy and move fail when the target exists unless `overwrite` is set.
+- Write and delete events carry an optional `agentId` naming the agent whose run made the change.
+- Recorded tool steps hold these changes in order next to writes. Steps recorded before this amendment hold writes only and replay unchanged.

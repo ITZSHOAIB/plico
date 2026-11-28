@@ -8,6 +8,7 @@ import { normalizeEvalsConfig, validateEvalsConfig } from "./config-evals.js";
 import { normalizeMcpConfig, validateMcpConfig } from "./config-mcp.js";
 import { configLoadMessage, missingFileMessage, ProjectConfigError } from "./errors.js";
 import { getProjectPaths, getProjectRelativePaths } from "./layout.js";
+import { ARTIFACT_TOOL_NAMES } from "./tool-name-validation.js";
 import type { LoadedProject, ProjectConfig, ValidationIssue } from "./types.js";
 
 export async function loadProject(root: string): Promise<LoadedProject> {
@@ -132,7 +133,10 @@ function normalizeProjectConfig(value: unknown, configPath: string): ProjectConf
   const normalized: ProjectConfig = {
     schemaVersion: config.schemaVersion,
     name: config.name,
-    artifacts: { access: config.artifacts?.access ?? "read-write" },
+    artifacts: {
+      access: config.artifacts?.access ?? "read-write",
+      ...(config.artifacts?.tools === undefined ? {} : { tools: [...config.artifacts.tools] }),
+    },
   };
 
   if (typeof config.description === "string") {
@@ -264,6 +268,23 @@ function validateProjectConfigShape(value: unknown): ValidationIssue[] {
       message: 'Expected artifacts.access to be "read-write", "read-only", or "off"',
       severity: "error",
     });
+  }
+
+  if (isRecord(value.artifacts) && Object.hasOwn(value.artifacts, "tools")) {
+    const tools = value.artifacts.tools;
+    const unknown = Array.isArray(tools)
+      ? tools.filter(
+          (name) => !ARTIFACT_TOOL_NAMES.includes(name as (typeof ARTIFACT_TOOL_NAMES)[number]),
+        )
+      : [];
+    if (!Array.isArray(tools) || unknown.length > 0)
+      issues.push({
+        path: relativePaths.configFile,
+        message: `Expected artifacts.tools to list Plico artifact tools (${ARTIFACT_TOOL_NAMES.join(", ")})${
+          unknown.length > 0 ? `; unknown: ${unknown.map(String).join(", ")}` : ""
+        }`,
+        severity: "error",
+      });
   }
 
   if (Object.hasOwn(value, "model")) {

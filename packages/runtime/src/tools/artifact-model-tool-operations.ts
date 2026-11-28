@@ -1,6 +1,7 @@
 import type { ArtifactFileMetadata } from "@plico-ai/contracts";
 import mime from "mime";
 import picomatch from "picomatch";
+import { RE2JS } from "re2js";
 import { validateArtifactPath } from "../run/artifact-tool-context.js";
 import type { ToolArtifactContext, ToolArtifactFile } from "../types/index.js";
 
@@ -157,4 +158,67 @@ function countMatches(content: string, search: string): number {
 function replaceFirst(content: string, search: string, replacement: string): string {
   const index = content.indexOf(search);
   return `${content.slice(0, index)}${replacement}${content.slice(index + search.length)}`;
+}
+
+const maxSearchMatches = 100;
+const maxSearchLineLength = 200;
+// RE2 matches in linear time; the cap also bounds the work on one very long line.
+const maxSearchTestedLength = 10_000;
+
+interface SearchMatch {
+  path: string;
+  line: number;
+  text: string;
+}
+
+export async function searchFiles(
+  input: unknown,
+  artifacts: ToolArtifactContext,
+): Promise<{ matches: SearchMatch[]; truncated?: true }> {
+  const value = input as { pattern: string; glob?: string; caseSensitive?: boolean };
+  let pattern: RE2JS;
+  try {
+    pattern = RE2JS.compile(
+      value.pattern,
+      value.caseSensitive === false ? RE2JS.CASE_INSENSITIVE : 0,
+    );
+  } catch (error) {
+    throw new Error(
+      `Invalid search pattern: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+  const { files } = await listFiles(
+    { ...(value.glob === undefined ? {} : { glob: value.glob }), limit: Number.MAX_SAFE_INTEGER },
+    artifacts,
+  );
+  const matches: SearchMatch[] = [];
+  let bytes = 0;
+  for (const { path } of files) {
+    const file = await artifacts.read(path);
+    if (!file || file.content instanceof Uint8Array) continue;
+    for (const [index, line] of file.content.split("\n").entries()) {
+      if (!pattern.test(line.slice(0, maxSearchTestedLength))) continue;
+      const match = { path, line: index + 1, text: line.slice(0, maxSearchLineLength) };
+      bytes += Buffer.byteLength(JSON.stringify(match)) + 1;
+      if (matches.length === maxSearchMatches || bytes > maxReadBytes)
+        return { matches, truncated: true };
+      matches.push(match);
+    }
+  }
+  return { matches };
+}
+
+export async function deleteFile(
+  input: unknown,
+  artifacts: ToolArtifactContext,
+): Promise<{ path: string; version: number }> {
+  return artifacts.delete((input as { path: string }).path);
+}
+
+export async function moveFile(
+  input: unknown,
+  artifacts: ToolArtifactContext,
+): Promise<{ path: string; version: number }> {
+  const value = input as { from: string; to: string; overwrite?: boolean };
+  return artifacts.move(value.from, value.to, { overwrite: value.overwrite === true });
 }

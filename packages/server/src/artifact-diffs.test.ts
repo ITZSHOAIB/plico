@@ -119,6 +119,35 @@ describe("artifact version diffs", () => {
     database.close();
   });
 
+  it("diffs earlier versions of a deleted artifact", async () => {
+    const project = await startArtifactProject();
+    await writeFile(
+      join(project.root, "tools", "churn.tool.ts"),
+      `export default {
+        name: "churn", description: "Write, edit, and delete a file",
+        inputSchema: { type: "object", properties: {}, additionalProperties: false },
+        capabilities: [], approval: { required: false },
+        handler: async (_input, { artifacts }) => {
+          await artifacts.write("a.md", "one");
+          await artifacts.write("a.md", "two");
+          return artifacts.delete("a.md");
+        },
+      };`,
+    );
+    const run = await runProject(project.root, {
+      eventStore: project.eventStore,
+      script: [{ type: "tool.call", toolName: "churn", arguments: {} }],
+    });
+
+    const diff = await getJson(diffUrl(project.baseUrl, run.runId, "a.md"));
+    const tombstone = await getJson(diffUrl(project.baseUrl, run.runId, "a.md", 2, 3));
+
+    expect(diff.status).toBe(200);
+    expect(diff.body.diff).toContain("+two");
+    expect(tombstone.status).toBe(404);
+    expect(tombstone.body).toMatchObject({ error: { code: "artifact.version_not_found" } });
+  });
+
   it("rejects invalid selectors, missing files, and unknown versions", async () => {
     const project = await startArtifactProject();
     const runId = await runTwoVersions(project);

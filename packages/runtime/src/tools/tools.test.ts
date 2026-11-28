@@ -227,6 +227,15 @@ describe("discoverTools", () => {
             async list() {
               return [];
             },
+            async copy(_from, to) {
+              return { path: to, version: 1 };
+            },
+            async move(_from, to) {
+              return { path: to, version: 1 };
+            },
+            async delete(path) {
+              return { path, version: 2 };
+            },
           },
         },
       ),

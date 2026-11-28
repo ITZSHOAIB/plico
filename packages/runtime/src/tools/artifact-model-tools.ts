@@ -1,6 +1,14 @@
 import { ARTIFACT_TOOL_NAMES, normalizeInputSchema } from "@plico-ai/core";
 import type { DeclaredTool, ToolDefinition } from "../types/index.js";
-import { editFile, listFiles, readFile, writeFile } from "./artifact-model-tool-operations.js";
+import {
+  deleteFile,
+  editFile,
+  listFiles,
+  moveFile,
+  readFile,
+  searchFiles,
+  writeFile,
+} from "./artifact-model-tool-operations.js";
 
 const source = "plico:artifacts";
 const maxListLimit = 1000;
@@ -81,6 +89,58 @@ export async function createArtifactModelTools(): Promise<DeclaredTool[]> {
       capabilities: ["artifacts:write"],
       approval: { required: false },
       handler: async (input, { artifacts }) => handleArtifactTool(() => editFile(input, artifacts)),
+    }),
+    createDeclaredTool({
+      name: "search_files",
+      description:
+        "Search text artifacts line by line with an RE2 regular expression (no lookaround or backreferences). Matching is case-sensitive unless caseSensitive is false. Optionally filter paths with a glob. Returns at most 100 matches, each line cut to 200 characters.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          pattern: { type: "string", minLength: 1, maxLength: 1024 },
+          glob: { type: "string", minLength: 1, maxLength: 1024 },
+          caseSensitive: { type: "boolean" },
+        },
+        required: ["pattern"],
+        additionalProperties: false,
+      },
+      capabilities: ["artifacts:read"],
+      approval: { required: false },
+      handler: async (input, { artifacts }) =>
+        handleArtifactTool(() => searchFiles(input, artifacts)),
+    }),
+    createDeclaredTool({
+      name: "delete_file",
+      description:
+        "Delete an artifact from the current workspace. The deletion is versioned, and earlier versions stay in the workspace history.",
+      inputSchema: {
+        type: "object",
+        properties: { path: { type: "string", minLength: 1, maxLength: 1024 } },
+        required: ["path"],
+        additionalProperties: false,
+      },
+      capabilities: ["artifacts:write"],
+      approval: { required: false },
+      handler: async (input, { artifacts }) =>
+        handleArtifactTool(() => deleteFile(input, artifacts)),
+    }),
+    createDeclaredTool({
+      name: "move_file",
+      description:
+        "Move or rename an artifact. Fails when the target exists unless overwrite is true. Versioned like a write.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          from: { type: "string", minLength: 1, maxLength: 1024 },
+          to: { type: "string", minLength: 1, maxLength: 1024 },
+          overwrite: { type: "boolean" },
+        },
+        required: ["from", "to"],
+        additionalProperties: false,
+      },
+      capabilities: ["artifacts:write"],
+      approval: { required: false },
+      handler: async (input, { artifacts }) => handleArtifactTool(() => moveFile(input, artifacts)),
     }),
   ]);
 }

@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { expect, it, vi } from "vitest";
 import {
+  buildArtifactWorkspace,
   createSqliteEngine,
   createSqliteEventStore,
   createSqliteThreadStore,
@@ -256,7 +257,7 @@ it("discards staged writes when a tool fails after reading them", async () => {
   expect(run.events.some((event) => event.type === "artifact.file.written")).toBe(false);
 });
 
-it("replays staged artifact writes after a crash without rerunning the completed tool step", {
+it("replays staged artifact writes, moves and deletes after a crash without rerunning the completed tool step", {
   timeout: 30_000,
 }, async () => {
   const root = await mkdtemp(join(tmpdir(), "plico-artifact-recovery-"));
@@ -276,7 +277,7 @@ it("replays staged artifact writes after a crash without rerunning the completed
     '  name: "write", description: "Write a report",',
     '  inputSchema: { type: "object", properties: {}, additionalProperties: false },',
     "  capabilities: [], approval: { required: false },",
-    '  handler: async (_input, { artifacts }) => { appendFileSync(process.env.PLICO_MARKS, "called\\n"); await artifacts.write("reports/recovered.txt", String(Date.now())); return "saved"; },',
+    '  handler: async (_input, { artifacts }) => { appendFileSync(process.env.PLICO_MARKS, "called\\n"); await artifacts.write("reports/recovered.txt", String(Date.now())); await artifacts.move("reports/recovered.txt", "reports/final.txt"); return "saved"; },',
     "};",
   ].join("\n");
   await writeFile(join(root, "tools", "write.tool.ts"), toolSource);
@@ -310,6 +311,78 @@ it("replays staged artifact writes after a crash without rerunning the completed
     "tool.result",
     "artifact.workspace.created",
     "artifact.file.written",
+    "artifact.file.written",
+    "artifact.file.deleted",
     "run.completed",
+  ]);
+});
+
+it("lets a TypeScript tool copy, move, and delete artifacts as versioned workspace events", async () => {
+  const root = await mkdtemp(join(tmpdir(), "plico-tool-artifact-ops-"));
+  for (const dir of ["skills", "tools", "evals", "artifacts", "memory"])
+    await mkdir(join(root, dir));
+  await writeFile(
+    join(root, "plico.config.ts"),
+    'export default { schemaVersion: 1, name: "Demo" };',
+  );
+  await writeFile(join(root, "agent.md"), "# Demo");
+  await writeFile(
+    join(root, "tools", "tidy.tool.ts"),
+    `export default {
+      name: "tidy", description: "Reorganise reports",
+      inputSchema: { type: "object", properties: {}, additionalProperties: false },
+      capabilities: [], approval: { required: false },
+      handler: async (_input, { artifacts }) => {
+        await artifacts.write("draft.md", "Draft", { mimeType: "text/markdown" });
+        await artifacts.write("notes.md", "Notes");
+        const copy = await artifacts.copy("draft.md", "reports/draft.md");
+        const blocked = await artifacts.move("notes.md", "reports/draft.md").catch((error) => error.message);
+        const move = await artifacts.move("notes.md", "reports/draft.md", { overwrite: true });
+        const removed = await artifacts.delete("draft.md");
+        const missing = await artifacts.delete("draft.md").catch((error) => error.message);
+        return {
+          copy, blocked, move, removed, missing,
+          deleted: (await artifacts.read("draft.md")) ?? null,
+          paths: (await artifacts.list()).map((file) => file.path + "@" + file.version),
+        };
+      },
+    };`,
+  );
+
+  const run = await runProject(root, {
+    runId: "run-artifact-ops",
+    script: [{ type: "tool.call", toolName: "tidy", arguments: {} }],
+  });
+  const result = run.events.find((event) => event.type === "tool.result");
+  const workspace = buildArtifactWorkspace(run.runId, run.events);
+
+  expect(run.status).toBe("completed");
+  expect(result?.type === "tool.result" ? result.payload.result : undefined).toEqual({
+    copy: { path: "reports/draft.md", version: 1 },
+    blocked: "Artifact already exists: reports/draft.md. Pass overwrite to replace it.",
+    move: { path: "reports/draft.md", version: 2 },
+    removed: { path: "draft.md", version: 2 },
+    missing: "Artifact not found: draft.md",
+    deleted: null,
+    paths: ["reports/draft.md@2"],
+  });
+  expect(
+    run.events
+      .filter((event) => event.type.startsWith("artifact.file."))
+      .map((event) => [event.type, event.payload]),
+  ).toMatchObject([
+    ["artifact.file.written", { path: "draft.md", version: 1 }],
+    ["artifact.file.written", { path: "notes.md", version: 1 }],
+    ["artifact.file.written", { path: "reports/draft.md", from: "draft.md", version: 1 }],
+    ["artifact.file.written", { path: "reports/draft.md", from: "notes.md", version: 2 }],
+    ["artifact.file.deleted", { path: "notes.md", version: 2 }],
+    ["artifact.file.deleted", { path: "draft.md", version: 2 }],
+  ]);
+  expect(workspace?.files.map((file) => [file.path, file.content, file.version])).toEqual([
+    ["reports/draft.md", "Notes", 2],
+  ]);
+  expect(workspace?.versions.filter((version) => version.deleted).map((v) => v.path)).toEqual([
+    "notes.md",
+    "draft.md",
   ]);
 });

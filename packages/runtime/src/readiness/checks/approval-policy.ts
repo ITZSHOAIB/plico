@@ -1,4 +1,4 @@
-import type { LoadedProject } from "@plico-ai/core";
+import { type LoadedProject, offeredArtifactTools } from "@plico-ai/core";
 import type { DeclaredTool, ReadinessDiagnostic } from "../../types/index.js";
 import { makeDiagnostic } from "../diagnostic.js";
 
@@ -8,7 +8,12 @@ export function checkApprovalPolicy(
   options: { toolsComplete?: boolean } = {},
 ): ReadinessDiagnostic[] {
   const toolsComplete = options.toolsComplete ?? true;
-  const names = new Set(tools.map((tool) => tool.name));
+  const artifacts = project.config.artifacts;
+  // Built-in artifact tools the model is offered can be gated by approval policy too.
+  const names = new Set([
+    ...tools.map((tool) => tool.name),
+    ...offeredArtifactTools(artifacts?.access ?? "read-write", artifacts?.tools),
+  ]);
   const diagnostics = toolsComplete
     ? Object.keys(project.config.approvals?.tools ?? {})
         .filter((name) => !names.has(name))

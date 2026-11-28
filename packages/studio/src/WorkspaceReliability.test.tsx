@@ -37,7 +37,7 @@ it("ignores an old workspace response after selecting another run", async () => 
     if (input === "/v1/runs/run-1234567890ab/workspace") return pending;
     if (input === `/v1/runs/${otherRun.runId}/events`) return json([]);
     if (input === `/v1/runs/${otherRun.runId}/workspace`)
-      return json({ workspaceId: "new", files: [], snapshots: [] });
+      return json({ workspaceId: "new", files: [], versions: [], snapshots: [] });
     return original(input, init);
   });
   render(<App />);
@@ -46,6 +46,8 @@ it("ignores an old workspace response after selecting another run", async () => 
   click(/run-other/);
   click("Artifacts");
   expect(await screen.findByText("Artifact Workspace: new")).toBeTruthy();
-  await act(async () => finish(json({ workspaceId: "old", files: [], snapshots: [] })));
+  await act(async () =>
+    finish(json({ workspaceId: "old", files: [], versions: [], snapshots: [] })),
+  );
   expect(screen.getByText("Artifact Workspace: new")).toBeTruthy();
 });

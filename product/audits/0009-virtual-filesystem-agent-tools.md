@@ -97,3 +97,19 @@ Cloudflare's Computer package provides a persistent Workspace backed by SQLite s
 Current Plico artifacts are file entries keyed by path with content, MIME type, version, and hash; writes and snapshots are events. There are no explicit directory, move, copy, or delete artifact events in the current model. ([Artifact contract](../../packages/contracts/src/artifacts.ts), [artifact event contract](../../packages/contracts/src/events.ts))
 
 This means a familiar high-level tool set like `read`, `ls`, `find`, `grep`, `write`, `edit`, `delete` can build over existing files, but faithful `mkdir`, `rename/move`, `copy`, recursive delete, and empty-directory semantics require agreeing what the VFS models and adding corresponding event/projection behavior. A path tree could also infer parent directories from file paths, avoiding explicit empty-directory state in a first slice.
+
+## Addendum (2026-11-28): workspace layout and scaling
+
+**Question:** before #140, should Plico adopt an open-source virtual filesystem or move to nested directories?
+
+**Answer:** no. Keep the flat, path-keyed workspace on the event log and borrow ideas.
+
+| Source | Layout | Takeaway for Plico |
+|---|---|---|
+| [AgentFS](https://github.com/tursodatabase/agentfs) | POSIX inode and dentry tables in SQLite, block chunks, copy-on-write [overlay with whiteouts](https://docs.turso.tech/agentfs/guides/overlay), FUSE mount | Whiteouts match #140's delete tombstone. Inodes and FUSE matter only for a real shell, which Plico does not run, and would add a second source of truth beside the event log. |
+| [deepagents backends](https://docs.langchain.com/oss/javascript/deepagents/backends) | Flat paths over state, store or disk; a composite backend routes path prefixes | The shape for later `inputs/` and `memory/` mounts. |
+| [Mastra Workspace](https://mastra.ai/docs/workspace/filesystem) | Pluggable filesystem, composite mounts, per-request resolver; read-only drops write tools | Matches `artifacts.access`. |
+| [just-bash](https://cdn.jsdelivr.net/npm/just-bash@2.14.0/README.md) | In-memory, overlay and mountable filesystems under a simulated bash | Relevant only to a future bash tool. |
+| [Cloudflare Workspace](https://cdn.jsdelivr.net/npm/@cloudflare/shell@0.4.1/docs/index.md) | SQLite metadata; bodies inline under about 1.5 MB, larger in R2 | The pattern for a production storage adapter. |
+
+**Scaling.** The layout is not the bottleneck. Each tool step rebuilds the workspace from the thread's whole history, and the thread queries load the body of every version. #260 adds a current-files projection with lazy bodies. #140 keeps every tool behind the staged workspace interface so that change needs no tool changes.

@@ -1,9 +1,16 @@
 import { useRef, useState } from "react";
 import { artifactExportUrl, fetchArtifactSnapshot } from "../api";
 import { ArtifactVersionReview } from "../components/ArtifactVersionReview";
+import { DeletedArtifacts } from "../components/DeletedArtifacts";
 import { FilePreview } from "../components/FilePreview";
 import { formatRunId } from "../format-run-id";
-import type { ArtifactFile, ArtifactSnapshotDetail, ArtifactWorkspace, RunSummary } from "../types";
+import type {
+  ArtifactFile,
+  ArtifactSnapshotDetail,
+  ArtifactVersion,
+  ArtifactWorkspace,
+  RunSummary,
+} from "../types";
 import { Icon } from "../ui/Icon";
 import { EmptyState, listRowClass, Notice, Page } from "../ui/Page";
 
@@ -21,11 +28,11 @@ interface ArtifactsViewProps {
 
 function FileRow({
   file,
-  writerRunId,
+  writer,
   onOpen,
 }: {
   file: ArtifactFile;
-  writerRunId?: string | undefined;
+  writer?: ArtifactVersion | undefined;
   onOpen: () => void;
 }) {
   return (
@@ -38,14 +45,19 @@ function FileRow({
         {"mimeType" in file && (
           <span className="shrink-0 text-caption text-faint">
             {file.mimeType} v{file.version}
-            {writerRunId && (
-              <span title={`Writing run ${writerRunId}`}> · run {formatRunId(writerRunId)}</span>
+            {writer?.agentId && <span> · {writer.agentId}</span>}
+            {writer && (
+              <span title={`Writing run ${writer.runId}`}> · run {formatRunId(writer.runId)}</span>
             )}
           </span>
         )}
       </button>
     </li>
   );
+}
+
+function writerOf(versions: ArtifactVersion[], file: ArtifactFile): ArtifactVersion | undefined {
+  return versions.find((version) => version.path === file.path && version.version === file.version);
 }
 
 const listClass =
@@ -127,11 +139,7 @@ export function ArtifactsView({
             <FileRow
               key={file.path}
               file={file}
-              writerRunId={
-                workspace.versions.find(
-                  (version) => version.path === file.path && version.version === file.version,
-                )?.runId
-              }
+              writer={writerOf(workspace.versions, file)}
               onOpen={() => onPreviewFile(file)}
             />
           ))}
@@ -159,11 +167,7 @@ export function ArtifactsView({
           <FileRow
             key={file.path}
             file={file}
-            writerRunId={
-              workspace.versions.find(
-                (version) => version.path === file.path && version.version === file.version,
-              )?.runId
-            }
+            writer={writerOf(workspace.versions, file)}
             onOpen={() => {
               snapshotRequest.current++;
               onPreviewFile(file);
@@ -171,6 +175,11 @@ export function ArtifactsView({
           />
         ))}
       </ul>
+      <DeletedArtifacts
+        runId={selectedRun.runId}
+        files={workspace.files}
+        versions={workspace.versions}
+      />
       <ul className={listClass}>
         {workspace.snapshots.map((item) => (
           <li key={item.snapshotId}>

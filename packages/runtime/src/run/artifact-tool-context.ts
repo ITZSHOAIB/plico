@@ -23,11 +23,23 @@ export interface StagedArtifactWrite {
   mimeType: string;
   contentHash: string;
   version: number;
+  from?: string;
+  agentId?: string;
 }
+
+export interface StagedArtifactDelete {
+  deleted: true;
+  path: string;
+  version: number;
+  agentId?: string;
+}
+
+/** Steps recorded before deletes existed hold writes only, which have no `deleted` field. */
+export type StagedArtifactChange = StagedArtifactWrite | StagedArtifactDelete;
 
 interface StagedArtifactContext {
   context: ToolArtifactContext;
-  writes(): StagedArtifactWrite[];
+  writes(): StagedArtifactChange[];
   workspaceCreated(): boolean;
   workspaceId: string;
 }
@@ -36,13 +48,59 @@ export function createStagedArtifactContext(
   runId: string,
   threadId: string | undefined,
   history: PlicoEvent[],
+  agentId?: string,
 ): StagedArtifactContext {
   const workspaceId = threadId ? `${threadId}:workspace` : `${runId}:workspace`;
   const initialWorkspace = buildArtifactWorkspace(workspaceId, history);
   const files = new Map<string, ArtifactFile>(
     (initialWorkspace?.files ?? []).map((file) => [file.path, file]),
   );
-  const writesList: StagedArtifactWrite[] = [];
+  // Deleted paths keep counting, so a later write never reuses a version number.
+  const latest = new Map<string, number>();
+  for (const { path, version } of initialWorkspace?.versions ?? [])
+    latest.set(path, Math.max(version, latest.get(path) ?? 0));
+  for (const file of files.values())
+    latest.set(file.path, Math.max(file.version, latest.get(file.path) ?? 0));
+  const writesList: StagedArtifactChange[] = [];
+  const attribution = agentId === undefined ? {} : { agentId };
+  const nextVersion = (path: string) => (latest.get(path) ?? 0) + 1;
+
+  const stage = (file: ArtifactFile, from?: string) => {
+    files.set(file.path, file);
+    latest.set(file.path, file.version);
+    writesList.push({
+      path: file.path,
+      content: file.content,
+      mimeType: file.mimeType,
+      contentHash: file.contentHash,
+      version: file.version,
+      ...(from === undefined ? {} : { from }),
+      ...attribution,
+    });
+    return { path: file.path, version: file.version };
+  };
+  const existing = (path: string) => {
+    validateArtifactPath(path);
+    const file = files.get(path);
+    if (!file) throw new Error(`Artifact not found: ${path}`);
+    return file;
+  };
+  const remove = (path: string) => {
+    existing(path);
+    const version = nextVersion(path);
+    files.delete(path);
+    latest.set(path, version);
+    writesList.push({ deleted: true, path, version, ...attribution });
+    return { path, version };
+  };
+  const copy = (from: string, to: string, overwrite = false) => {
+    const source = existing(from);
+    validateArtifactPath(to);
+    if (from === to) throw new Error(`Artifact source and target are the same: ${to}`);
+    if (files.has(to) && !overwrite)
+      throw new Error(`Artifact already exists: ${to}. Pass overwrite to replace it.`);
+    return stage({ ...source, path: to, version: nextVersion(to) }, from);
+  };
 
   const context: ToolArtifactContext = {
     async read(path): Promise<ToolArtifactFile | undefined> {
@@ -54,27 +112,29 @@ export function createStagedArtifactContext(
       validateArtifactPath(path);
       validateArtifactContent(content);
       const encoded = encodeArtifactContent(content);
-      const file: ArtifactFile = {
+      return stage({
         path,
         content: encoded,
         mimeType:
           options?.mimeType ??
           (typeof content === "string" ? "text/plain" : "application/octet-stream"),
-        version: (files.get(path)?.version ?? 0) + 1,
+        version: nextVersion(path),
         contentHash: hashArtifactContent(encoded),
-      };
-      files.set(path, file);
-      writesList.push({
-        path: file.path,
-        content: file.content,
-        mimeType: file.mimeType,
-        contentHash: file.contentHash,
-        version: file.version,
       });
-      return { path, version: file.version };
     },
     async list(): Promise<ArtifactFileMetadata[]> {
       return [...files.values()].map(artifactFileMetadata);
+    },
+    async copy(from, to, options) {
+      return copy(from, to, options?.overwrite);
+    },
+    async move(from, to, options) {
+      const moved = copy(from, to, options?.overwrite);
+      remove(from);
+      return moved;
+    },
+    async delete(path) {
+      return remove(path);
     },
   };
 
@@ -119,5 +179,7 @@ export function artifactWriteEventPayload(
     mimeType: write.mimeType,
     contentHash: write.contentHash,
     version: write.version,
+    ...(write.from === undefined ? {} : { from: write.from }),
+    ...(write.agentId === undefined ? {} : { agentId: write.agentId }),
   };
 }

@@ -72,6 +72,31 @@
     "data": "string",
     "encoding": "string"
   },
+  "Copied artifact.file.written payload": {
+    "agentId": "string",
+    "content": "string",
+    "contentHash": "string",
+    "from": "string",
+    "mimeType": "string",
+    "path": "string",
+    "version": "number"
+  },
+  "artifact.file.deleted payload": {
+    "agentId": "string",
+    "path": "string",
+    "version": "number"
+  },
+  "Artifact version (copied or deleted)": {
+    "agentId": "string",
+    "contentHash": "string",
+    "createdAt": "string",
+    "deleted": "boolean",
+    "from": "string",
+    "mimeType": "string",
+    "path": "string",
+    "runId": "string",
+    "version": "number"
+  },
   "POST /v1/threads": {
     "createdAt": "string",
     "id": "string",

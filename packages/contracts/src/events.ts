@@ -106,7 +106,13 @@ export interface PlicoEventPayloads {
     mimeType: string;
     contentHash?: string;
     version?: number;
+    /** Set when the file was copied or moved: the path whose content it took. */
+    from?: string;
+    /** The agent whose run wrote the file. */
+    agentId?: string;
   };
+  /** Removes a path from the current workspace. Takes the path's next version; earlier ones stay readable. */
+  "artifact.file.deleted": { path: string; version: number; agentId?: string };
   "artifact.snapshot.created": { snapshotId: string; fileCount: number };
   "run.completed": { output?: string; structuredOutput?: JsonValue };
   /** `runId` names the child run that waits, when this is a copy in an ancestor's stream. */

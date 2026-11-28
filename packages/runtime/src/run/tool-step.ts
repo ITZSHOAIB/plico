@@ -6,13 +6,13 @@ import type { ToolScope } from "./agents/types.js";
 import {
   artifactWriteEventPayload,
   createStagedArtifactContext,
-  type StagedArtifactWrite,
+  type StagedArtifactChange,
 } from "./artifact-tool-context.js";
 
 interface RecordedToolStep {
   result?: unknown;
   failure?: { message: string };
-  writes: StagedArtifactWrite[];
+  writes: StagedArtifactChange[];
   createWorkspace: boolean;
   workspaceId: string;
 }
@@ -32,7 +32,12 @@ export async function runToolStep(
   const workspaceId = threadId ? `${threadId}:workspace` : `${scope.workspaceRunId}:workspace`;
   const ensureStaged = async () => {
     if (staged) return staged;
-    staged = createStagedArtifactContext(scope.workspaceRunId, threadId, await scope.history());
+    staged = createStagedArtifactContext(
+      scope.workspaceRunId,
+      threadId,
+      await scope.history(),
+      runAgentId(events),
+    );
     return staged;
   };
   const artifacts: ToolArtifactContext = {
@@ -44,6 +49,15 @@ export async function runToolStep(
     },
     async list() {
       return (await ensureStaged()).context.list();
+    },
+    async copy(from, to, options) {
+      return (await ensureStaged()).context.copy(from, to, options);
+    },
+    async move(from, to, options) {
+      return (await ensureStaged()).context.move(from, to, options);
+    },
+    async delete(path) {
+      return (await ensureStaged()).context.delete(path);
     },
   };
 
@@ -90,10 +104,22 @@ export async function runToolStep(
   if (recorded.createWorkspace) {
     await events.append("artifact.workspace.created", { workspaceId: recorded.workspaceId });
   }
-  for (const write of recorded.writes) {
-    await events.append("artifact.file.written", artifactWriteEventPayload(write));
+  for (const change of recorded.writes) {
+    if ("deleted" in change) {
+      const { path, version, agentId } = change;
+      await events.append("artifact.file.deleted", {
+        path,
+        version,
+        ...(agentId === undefined ? {} : { agentId }),
+      });
+    } else await events.append("artifact.file.written", artifactWriteEventPayload(change));
   }
   return recorded.result;
+}
+
+function runAgentId(events: InMemoryEventLog): string | undefined {
+  const started = events.all().find((event) => event.type === "run.started");
+  return started?.type === "run.started" ? started.payload.agentId : undefined;
 }
 
 /** The scope of a run with no children: its own events after the thread's earlier runs. */

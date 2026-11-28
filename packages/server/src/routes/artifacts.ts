@@ -58,7 +58,8 @@ export const artifactRoutes: Route[] = [
       if (!path) {
         throw new HttpError(400, "artifact.path_required", "A path is required to diff artifacts.");
       }
-      if (!workspace.files.some((file) => file.path === path)) {
+      // A deleted or moved path keeps its earlier versions, so any recorded version counts.
+      if (!workspace.versions.some((version) => version.path === path)) {
         throw new HttpError(404, "artifact.not_found", `Unknown artifact file: ${path}`);
       }
       const fromVersion = readVersionQuery(context.url, "fromVersion");

@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { fetchArtifactDiff } from "../api";
-import { formatRunId } from "../format-run-id";
 import type { ArtifactDiff, ArtifactVersion } from "../types";
 import { Button } from "../ui/Button";
 import { CodeBlock, Notice, sectionHeadingClass } from "../ui/Page";
+import { artifactVersionLabel } from "./artifact-version-label";
 
 export function ArtifactVersionReview({
   runId,
@@ -15,14 +15,16 @@ export function ArtifactVersionReview({
   versions: ArtifactVersion[];
 }) {
   const history = versions.filter((version) => version.path === path);
-  const firstVersion = history[0]?.version ?? 1;
-  const latestVersion = history.at(-1)?.version ?? firstVersion;
+  // A deletion has no content to compare, so it is listed but cannot be picked.
+  const comparable = history.filter((version) => !version.deleted);
+  const firstVersion = comparable[0]?.version ?? 1;
+  const latestVersion = comparable.at(-1)?.version ?? firstVersion;
   const [fromVersionOverride, setFromVersionOverride] = useState<number | null>(null);
   const [toVersionOverride, setToVersionOverride] = useState<number | null>(null);
-  const fromVersion = history.some((version) => version.version === fromVersionOverride)
+  const fromVersion = comparable.some((version) => version.version === fromVersionOverride)
     ? (fromVersionOverride ?? firstVersion)
     : firstVersion;
-  const toVersion = history.some((version) => version.version === toVersionOverride)
+  const toVersion = comparable.some((version) => version.version === toVersionOverride)
     ? (toVersionOverride ?? latestVersion)
     : latestVersion;
   const [diff, setDiff] = useState<ArtifactDiff | null>(null);
@@ -31,7 +33,7 @@ export function ArtifactVersionReview({
   const request = useRef(0);
   useEffect(() => () => void request.current++, []);
 
-  if (history.length < 2) return null;
+  if (history.length === 0) return null;
 
   async function compare() {
     const currentRequest = ++request.current;
@@ -55,48 +57,41 @@ export function ArtifactVersionReview({
 
   return (
     <section aria-label="Artifact version history" className="mt-5">
-      <h3 className={sectionHeadingClass}>Compare versions</h3>
-      <div className="mb-3 flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-caption text-muted">
-          From version
-          <select
-            value={fromVersion}
-            onChange={(event) => setFromVersionOverride(Number(event.currentTarget.value))}
-            className="min-h-9 rounded-control border border-line bg-surface px-2 text-small text-fg"
-          >
-            {history.map((version) => (
-              <option
-                key={version.version}
-                value={version.version}
-                title={`Run ID ${version.runId}`}
-              >
-                v{version.version} · run {formatRunId(version.runId)} · {version.createdAt}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex flex-col gap-1 text-caption text-muted">
-          To version
-          <select
-            value={toVersion}
-            onChange={(event) => setToVersionOverride(Number(event.currentTarget.value))}
-            className="min-h-9 rounded-control border border-line bg-surface px-2 text-small text-fg"
-          >
-            {history.map((version) => (
-              <option
-                key={version.version}
-                value={version.version}
-                title={`Run ID ${version.runId}`}
-              >
-                v{version.version} · run {formatRunId(version.runId)} · {version.createdAt}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button onClick={() => void compare()} disabled={loading || fromVersion === toVersion}>
-          {loading ? "Comparing…" : "Compare versions"}
-        </Button>
-      </div>
+      <h3 className={sectionHeadingClass}>Version history</h3>
+      <ol className="m-0 mb-3 list-none p-0 text-caption text-muted">
+        {history.map((version) => (
+          <li key={version.version} title={`Run ID ${version.runId}`}>
+            {artifactVersionLabel(version)}
+          </li>
+        ))}
+      </ol>
+      {comparable.length >= 2 && (
+        <div className="mb-3 flex flex-wrap items-end gap-3">
+          <label className="flex flex-col gap-1 text-caption text-muted">
+            From version
+            <select
+              value={fromVersion}
+              onChange={(event) => setFromVersionOverride(Number(event.currentTarget.value))}
+              className="min-h-9 rounded-control border border-line bg-surface px-2 text-small text-fg"
+            >
+              {history.map(versionOption)}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1 text-caption text-muted">
+            To version
+            <select
+              value={toVersion}
+              onChange={(event) => setToVersionOverride(Number(event.currentTarget.value))}
+              className="min-h-9 rounded-control border border-line bg-surface px-2 text-small text-fg"
+            >
+              {history.map(versionOption)}
+            </select>
+          </label>
+          <Button onClick={() => void compare()} disabled={loading || fromVersion === toVersion}>
+            {loading ? "Comparing…" : "Compare versions"}
+          </Button>
+        </div>
+      )}
       {error && <Notice>{error}</Notice>}
       {diff && (
         <section aria-label="Version diff" className="mt-3">
@@ -107,5 +102,18 @@ export function ArtifactVersionReview({
         </section>
       )}
     </section>
+  );
+}
+
+function versionOption(version: ArtifactVersion) {
+  return (
+    <option
+      key={version.version}
+      value={version.version}
+      disabled={version.deleted === true}
+      title={`Run ID ${version.runId}`}
+    >
+      {artifactVersionLabel(version)}
+    </option>
   );
 }

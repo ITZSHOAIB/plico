@@ -11,6 +11,16 @@ export interface ValidationIssue {
   line?: number;
 }
 
+/** Plico's built-in model tools over the artifact workspace. */
+export type ArtifactToolName =
+  | "list_files"
+  | "read_file"
+  | "write_file"
+  | "edit_file"
+  | "search_files"
+  | "delete_file"
+  | "move_file";
+
 export interface ProjectConfig {
   schemaVersion: number;
   name: string;
@@ -20,7 +30,14 @@ export interface ProjectConfig {
   entry?: string;
   /** MCP sources with explicit tool allowlists. Config loading never connects to them. */
   mcpServers?: Record<string, McpServerConfig>;
-  artifacts?: { access: "read-write" | "read-only" | "off" };
+  artifacts?: {
+    access: "read-write" | "read-only" | "off";
+    /**
+     * The artifact tools offered to the model, before access narrows them. Defaults to
+     * `list_files`, `read_file`, `write_file` and `edit_file`.
+     */
+    tools?: ArtifactToolName[];
+  };
   model?: {
     provider: string;
     name: string;

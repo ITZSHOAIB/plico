@@ -1,5 +1,10 @@
-import type { JsonSchema, ProjectConfig } from "@plico-ai/contracts";
-import { ARTIFACT_TOOL_NAMES, type Skill } from "@plico-ai/core";
+import type { ArtifactToolName, JsonSchema, ProjectConfig } from "@plico-ai/contracts";
+import {
+  ARTIFACT_TOOL_NAMES,
+  DEFAULT_ARTIFACT_TOOLS,
+  offeredArtifactTools,
+  type Skill,
+} from "@plico-ai/core";
 import { RunCancelled, type RunContext } from "../../engine/index.js";
 import { RuntimeDiagnosticError } from "../../errors.js";
 import type { InMemoryEventLog } from "../../events.js";
@@ -47,15 +52,19 @@ export async function runProviderBackedRun(
 
   await events.append("input.received", { content: message });
 
-  const artifactTools = await createArtifactModelTools();
+  const builtInArtifactTools = await createArtifactModelTools();
   const skillTools = skills.length > 0 ? [await createSkillModelTool(skills)] : [];
   const delegates = toolset?.delegates ?? [];
-  const allTools = [...tools, ...artifactTools, ...skillTools, ...delegates];
+  const allTools = [...tools, ...builtInArtifactTools, ...skillTools, ...delegates];
   const toolsByName = new Map(allTools.map((tool) => [tool.name, tool]));
   const artifactAccess = toolset?.artifactAccess ?? config.artifacts?.access ?? "read-write";
+  const enabledArtifactTools = config.artifacts?.tools ?? DEFAULT_ARTIFACT_TOOLS;
+  const offeredArtifacts = offeredArtifactTools(artifactAccess, enabledArtifactTools);
+  const refusal = (name: string) =>
+    artifactToolRefusal(name, artifactAccess, enabledArtifactTools, offeredArtifacts);
 
   const providerTools = allTools
-    .filter((tool) => isArtifactToolAllowed(tool.name, artifactAccess))
+    .filter((tool) => refusal(tool.name) === undefined)
     .map((tool) => ({
       name: tool.name,
       description: tool.description,
@@ -114,11 +123,12 @@ export async function runProviderBackedRun(
         : { providerMetadata: modelResponse.providerMetadata }),
     });
     for (const [callIndex, toolCall] of modelResponse.toolCalls.entries()) {
-      if (!isArtifactToolAllowed(toolCall.name, artifactAccess)) {
+      const refused = refusal(toolCall.name);
+      if (refused !== undefined) {
         throw new RuntimeDiagnosticError({
           phase: "tool.access",
           toolName: toolCall.name,
-          message: `Artifact tool ${toolCall.name} is disabled by artifacts.access="${artifactAccess}".`,
+          message: refused,
         });
       }
       await events.append("tool.call", {
@@ -224,13 +234,15 @@ export async function runProviderBackedRun(
   });
 }
 
-function isArtifactToolAllowed(
+/** Why the model may not call this artifact tool, or undefined when it may. */
+function artifactToolRefusal(
   toolName: string,
   access: NonNullable<ProjectConfig["artifacts"]>["access"],
-): boolean {
-  if (!ARTIFACT_TOOL_NAMES.includes(toolName as (typeof ARTIFACT_TOOL_NAMES)[number])) return true;
-  if (access === "off") return false;
-  if (access === "read-only" && (toolName === "write_file" || toolName === "edit_file"))
-    return false;
-  return true;
+  enabled: readonly ArtifactToolName[],
+  offered: readonly ArtifactToolName[],
+): string | undefined {
+  const name = toolName as ArtifactToolName;
+  if (!ARTIFACT_TOOL_NAMES.includes(name) || offered.includes(name)) return undefined;
+  if (!enabled.includes(name)) return `Artifact tool ${toolName} is not listed in artifacts.tools.`;
+  return `Artifact tool ${toolName} is disabled by artifacts.access="${access}".`;
 }

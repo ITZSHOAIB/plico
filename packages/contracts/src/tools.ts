@@ -17,6 +17,20 @@ export interface ToolArtifactContext {
     options?: { mimeType?: string },
   ): Promise<{ path: string; version: number }>;
   list(): Promise<ArtifactFileMetadata[]>;
+  /** Fails when `to` exists unless `overwrite` is set. */
+  copy(
+    from: string,
+    to: string,
+    options?: { overwrite?: boolean },
+  ): Promise<{ path: string; version: number }>;
+  /** Copies `from` to `to`, then deletes `from`. Fails when `to` exists unless `overwrite` is set. */
+  move(
+    from: string,
+    to: string,
+    options?: { overwrite?: boolean },
+  ): Promise<{ path: string; version: number }>;
+  /** Removes the file from the workspace. Earlier versions stay readable. */
+  delete(path: string): Promise<{ path: string; version: number }>;
 }
 
 export interface JsonSchemaObject {

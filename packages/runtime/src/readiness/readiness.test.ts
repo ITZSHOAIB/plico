@@ -114,8 +114,40 @@ describe("checkReadiness", () => {
       severity: "ok",
       subsystem: "artifacts.access",
       path: "plico.config.ts",
-      message: 'Model-facing artifact tools access is "read-only".',
+      message: 'Model-facing artifact tools access is "read-only"; offering list_files, read_file.',
     });
+  });
+
+  it("reports the opt-in artifact tools that access leaves offered", async () => {
+    const root = await scaffold({
+      config:
+        'export default { schemaVersion: 1, name: "Demo", artifacts: { access: "read-only", tools: ["read_file", "search_files", "delete_file"] } } as const;\n',
+    });
+
+    const report = await checkReadiness(root);
+
+    expect(report.diagnostics).toContainEqual({
+      severity: "ok",
+      subsystem: "artifacts.access",
+      path: "plico.config.ts",
+      message:
+        'Model-facing artifact tools access is "read-only"; offering read_file, search_files.',
+    });
+  });
+
+  it("accepts approval policy for built-in artifact tools", async () => {
+    const root = await scaffold({
+      config:
+        'export default { schemaVersion: 1, name: "Demo", artifacts: { access: "read-write", tools: ["read_file", "delete_file"] }, approvals: { tools: { delete_file: "required" } } } as const;\n',
+    });
+
+    const report = await checkReadiness(root);
+
+    expect(
+      report.diagnostics.filter(
+        (d) => d.subsystem === "approvals.policy" && d.severity === "warning",
+      ),
+    ).toEqual([]);
   });
 
   it("warns when approval policy refers to a tool that is not declared", async () => {
