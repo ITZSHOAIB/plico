@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { artifactExportUrl, fetchArtifactSnapshot } from "../api";
 import { ArtifactVersionReview } from "../components/ArtifactVersionReview";
+import { DeletedArtifacts } from "../components/DeletedArtifacts";
 import { FilePreview } from "../components/FilePreview";
 import { formatRunId } from "../format-run-id";
 import type {
@@ -174,6 +175,7 @@ export function ArtifactsView({
           />
         ))}
       </ul>
+      <DeletedArtifacts files={workspace.files} versions={workspace.versions} />
       <ul className={listClass}>
         {workspace.snapshots.map((item) => (
           <li key={item.snapshotId}>

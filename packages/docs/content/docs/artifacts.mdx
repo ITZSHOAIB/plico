@@ -44,8 +44,9 @@ every child run share this workspace, so agents can pass work by path.
 
 A copy or move is a new version of the target with `from` set to the source path. A
 delete appends `artifact.file.deleted`, takes the path's next version, and removes the
-file from the current files. Earlier versions stay readable and comparable, and Studio
-shows which agent wrote or deleted each version.
+file from the current files. Earlier versions stay readable and comparable. Studio lists
+each file's version history with the agent that wrote it, and a Deleted files list
+shows who deleted each removed path.
 
 ## Diffs and exports
 
