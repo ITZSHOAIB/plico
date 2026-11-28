@@ -44,16 +44,17 @@ every child run share this workspace, so agents can pass work by path.
 
 A copy or move is a new version of the target with `from` set to the source path. A
 delete appends `artifact.file.deleted`, takes the path's next version, and removes the
-file from the current files. Earlier versions stay readable and comparable. Studio lists
-each file's version history with the agent that wrote it, and a Deleted files list
-shows who deleted each removed path.
+file from the current files. Earlier versions stay comparable through the diffs route.
+Studio lists each file's version history with the agent that wrote it, and a Deleted
+files list shows who deleted each removed path and opens its history.
 
 ## Diffs and exports
 
 Compare two writes with
 `GET /v1/runs/<run-id>/workspace/diffs?path=<path>&fromVersion=1&toVersion=2`. Diffs
 accept text, JSON, and XML artifacts up to 1 MiB per version; binary or larger versions
-are rejected.
+are rejected. A deleted or moved path can still be diffed between its earlier versions;
+the deletion itself has no content to compare.
 
 Download a file with `GET /v1/runs/<run-id>/workspace/exports?path=<path>`. The response
 is an attachment with the stored content and media type. Binary files can be written
@@ -94,11 +95,13 @@ only. See [Multi-agent](/docs/multi-agent).
   allows an explicit `mimeType` override.
 - `edit_file` replaces exact text and requires one match unless `replaceAll` is true.
 
-- `search_files` runs a regular expression over text files line by line, with an
-  optional `glob` and `caseSensitive` (default `true`). It returns at most 100 matches,
+- `search_files` runs an [RE2](https://github.com/google/re2/wiki/Syntax) regular
+  expression over text files line by line, in linear time, so a pattern cannot stall
+  the server. RE2 has no lookaround or backreferences. It takes an optional `glob` and
+  `caseSensitive` (default `true`), and tests the first 10,000 characters of each line. It returns at most 100 matches,
   cuts each line to 200 characters, stays under 32 KiB, and sets `truncated` when it
   stops early.
-- `delete_file` removes a file. Earlier versions stay readable.
+- `delete_file` removes a file. Earlier versions stay comparable.
 - `move_file` moves or renames one file and fails when the target exists unless
   `overwrite` is true. Folders are not moved as a unit.
 

@@ -175,7 +175,11 @@ export function ArtifactsView({
           />
         ))}
       </ul>
-      <DeletedArtifacts files={workspace.files} versions={workspace.versions} />
+      <DeletedArtifacts
+        runId={selectedRun.runId}
+        files={workspace.files}
+        versions={workspace.versions}
+      />
       <ul className={listClass}>
         {workspace.snapshots.map((item) => (
           <li key={item.snapshotId}>

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, within } from "@testing-library/react";
+import { fireEvent, render, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import type { ArtifactFile, ArtifactVersion, ArtifactWorkspace, RunSummary } from "../types";
 import { ArtifactsView } from "./ArtifactsView";
@@ -61,6 +61,17 @@ it("lists deleted files with the agent that deleted them", () => {
 
   expect(deleted.textContent).toContain("draft.md");
   expect(deleted.textContent).toContain("v2 · deleted by writer");
+});
+
+it("opens the history of a deleted file", () => {
+  const { container } = view(null);
+  const deleted = within(container).getByRole("region", { name: "Deleted files" });
+
+  fireEvent.click(within(deleted).getByRole("button", { name: /draft\.md/ }));
+
+  const history = within(container).getByRole("region", { name: "Artifact version history" });
+  expect(history.textContent).toContain("v1 · writer");
+  expect(history.textContent).toContain("v2 · deleted by writer");
 });
 
 it("shows the history of a file with one version, including where it came from", () => {

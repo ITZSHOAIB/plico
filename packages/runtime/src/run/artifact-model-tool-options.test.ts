@@ -121,6 +121,17 @@ it("bounds search_files output and marks it truncated", async () => {
   expect(Buffer.byteLength(JSON.stringify(search))).toBeLessThanOrEqual(32 * 1024);
 });
 
+it("searches in linear time, so a backtracking pattern cannot stall the server", async () => {
+  const { results } = await runCalls(await scaffold(`{ access: "read-write", tools: ${optIn} }`), [
+    { name: "write_file", arguments: { path: "trap.txt", content: `${"a".repeat(40)}!\nTODO\n` } },
+    { name: "search_files", arguments: { pattern: "(a+)+$" } },
+    { name: "search_files", arguments: { pattern: "todo", caseSensitive: false } },
+  ]);
+
+  expect(results[1]).toEqual({ matches: [] });
+  expect(results[2]).toEqual({ matches: [{ path: "trap.txt", line: 2, text: "TODO" }] });
+}, 2000);
+
 it("waits for approval before delete_file when approval policy requires it", async () => {
   const root = await scaffold(`{ access: "read-write", tools: ${optIn} }`);
   const config = join(root, "plico.config.ts");

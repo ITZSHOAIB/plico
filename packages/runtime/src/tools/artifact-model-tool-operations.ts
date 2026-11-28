@@ -1,6 +1,7 @@
 import type { ArtifactFileMetadata } from "@plico-ai/contracts";
 import mime from "mime";
 import picomatch from "picomatch";
+import { RE2JS } from "re2js";
 import { validateArtifactPath } from "../run/artifact-tool-context.js";
 import type { ToolArtifactContext, ToolArtifactFile } from "../types/index.js";
 
@@ -161,6 +162,8 @@ function replaceFirst(content: string, search: string, replacement: string): str
 
 const maxSearchMatches = 100;
 const maxSearchLineLength = 200;
+// RE2 matches in linear time; the cap also bounds the work on one very long line.
+const maxSearchTestedLength = 10_000;
 
 interface SearchMatch {
   path: string;
@@ -173,9 +176,12 @@ export async function searchFiles(
   artifacts: ToolArtifactContext,
 ): Promise<{ matches: SearchMatch[]; truncated?: true }> {
   const value = input as { pattern: string; glob?: string; caseSensitive?: boolean };
-  let pattern: RegExp;
+  let pattern: RE2JS;
   try {
-    pattern = new RegExp(value.pattern, value.caseSensitive === false ? "i" : "");
+    pattern = RE2JS.compile(
+      value.pattern,
+      value.caseSensitive === false ? RE2JS.CASE_INSENSITIVE : 0,
+    );
   } catch (error) {
     throw new Error(
       `Invalid search pattern: ${error instanceof Error ? error.message : String(error)}`,
@@ -191,7 +197,7 @@ export async function searchFiles(
     const file = await artifacts.read(path);
     if (!file || file.content instanceof Uint8Array) continue;
     for (const [index, line] of file.content.split("\n").entries()) {
-      if (!pattern.test(line)) continue;
+      if (!pattern.test(line.slice(0, maxSearchTestedLength))) continue;
       const match = { path, line: index + 1, text: line.slice(0, maxSearchLineLength) };
       bytes += Buffer.byteLength(JSON.stringify(match)) + 1;
       if (matches.length === maxSearchMatches || bytes > maxReadBytes)

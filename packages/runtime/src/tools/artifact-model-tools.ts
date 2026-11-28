@@ -93,7 +93,7 @@ export async function createArtifactModelTools(): Promise<DeclaredTool[]> {
     createDeclaredTool({
       name: "search_files",
       description:
-        "Search text artifacts line by line with a regular expression. Optionally filter paths with a glob. Returns at most 100 matches, each line cut to 200 characters.",
+        "Search text artifacts line by line with an RE2 regular expression (no lookaround or backreferences). Matching is case-sensitive unless caseSensitive is false. Optionally filter paths with a glob. Returns at most 100 matches, each line cut to 200 characters.",
       inputSchema: {
         type: "object",
         properties: {
@@ -112,7 +112,7 @@ export async function createArtifactModelTools(): Promise<DeclaredTool[]> {
     createDeclaredTool({
       name: "delete_file",
       description:
-        "Delete an artifact from the current workspace. The deletion is versioned and earlier versions stay readable.",
+        "Delete an artifact from the current workspace. The deletion is versioned, and earlier versions stay in the workspace history.",
       inputSchema: {
         type: "object",
         properties: { path: { type: "string", minLength: 1, maxLength: 1024 } },
