@@ -15,14 +15,16 @@ export function ArtifactVersionReview({
   versions: ArtifactVersion[];
 }) {
   const history = versions.filter((version) => version.path === path);
-  const firstVersion = history[0]?.version ?? 1;
-  const latestVersion = history.at(-1)?.version ?? firstVersion;
+  // A deletion has no content to compare, so it is listed but cannot be picked.
+  const comparable = history.filter((version) => !version.deleted);
+  const firstVersion = comparable[0]?.version ?? 1;
+  const latestVersion = comparable.at(-1)?.version ?? firstVersion;
   const [fromVersionOverride, setFromVersionOverride] = useState<number | null>(null);
   const [toVersionOverride, setToVersionOverride] = useState<number | null>(null);
-  const fromVersion = history.some((version) => version.version === fromVersionOverride)
+  const fromVersion = comparable.some((version) => version.version === fromVersionOverride)
     ? (fromVersionOverride ?? firstVersion)
     : firstVersion;
-  const toVersion = history.some((version) => version.version === toVersionOverride)
+  const toVersion = comparable.some((version) => version.version === toVersionOverride)
     ? (toVersionOverride ?? latestVersion)
     : latestVersion;
   const [diff, setDiff] = useState<ArtifactDiff | null>(null);
@@ -31,7 +33,7 @@ export function ArtifactVersionReview({
   const request = useRef(0);
   useEffect(() => () => void request.current++, []);
 
-  if (history.length < 2) return null;
+  if (comparable.length < 2) return null;
 
   async function compare() {
     const currentRequest = ++request.current;
@@ -64,15 +66,7 @@ export function ArtifactVersionReview({
             onChange={(event) => setFromVersionOverride(Number(event.currentTarget.value))}
             className="min-h-9 rounded-control border border-line bg-surface px-2 text-small text-fg"
           >
-            {history.map((version) => (
-              <option
-                key={version.version}
-                value={version.version}
-                title={`Run ID ${version.runId}`}
-              >
-                v{version.version} · run {formatRunId(version.runId)} · {version.createdAt}
-              </option>
-            ))}
+            {history.map(versionOption)}
           </select>
         </label>
         <label className="flex flex-col gap-1 text-caption text-muted">
@@ -82,15 +76,7 @@ export function ArtifactVersionReview({
             onChange={(event) => setToVersionOverride(Number(event.currentTarget.value))}
             className="min-h-9 rounded-control border border-line bg-surface px-2 text-small text-fg"
           >
-            {history.map((version) => (
-              <option
-                key={version.version}
-                value={version.version}
-                title={`Run ID ${version.runId}`}
-              >
-                v{version.version} · run {formatRunId(version.runId)} · {version.createdAt}
-              </option>
-            ))}
+            {history.map(versionOption)}
           </select>
         </label>
         <Button onClick={() => void compare()} disabled={loading || fromVersion === toVersion}>
@@ -107,5 +93,24 @@ export function ArtifactVersionReview({
         </section>
       )}
     </section>
+  );
+}
+
+function versionOption(version: ArtifactVersion) {
+  const agent = version.agentId ?? "unknown agent";
+  const author = version.deleted
+    ? `deleted by ${agent}`
+    : version.from
+      ? `${agent} (from ${version.from})`
+      : agent;
+  return (
+    <option
+      key={version.version}
+      value={version.version}
+      disabled={version.deleted === true}
+      title={`Run ID ${version.runId}`}
+    >
+      v{version.version} · {author} · run {formatRunId(version.runId)} · {version.createdAt}
+    </option>
   );
 }
