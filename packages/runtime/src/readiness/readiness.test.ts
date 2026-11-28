@@ -114,7 +114,24 @@ describe("checkReadiness", () => {
       severity: "ok",
       subsystem: "artifacts.access",
       path: "plico.config.ts",
-      message: 'Model-facing artifact tools access is "read-only".',
+      message: 'Model-facing artifact tools access is "read-only"; offering list_files, read_file.',
+    });
+  });
+
+  it("reports the opt-in artifact tools that access leaves offered", async () => {
+    const root = await scaffold({
+      config:
+        'export default { schemaVersion: 1, name: "Demo", artifacts: { access: "read-only", tools: ["read_file", "search_files", "delete_file"] } } as const;\n',
+    });
+
+    const report = await checkReadiness(root);
+
+    expect(report.diagnostics).toContainEqual({
+      severity: "ok",
+      subsystem: "artifacts.access",
+      path: "plico.config.ts",
+      message:
+        'Model-facing artifact tools access is "read-only"; offering read_file, search_files.',
     });
   });
 

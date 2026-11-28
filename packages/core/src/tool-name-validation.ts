@@ -284,3 +284,15 @@ export function isMissingDirectory(error: unknown): boolean {
     (error.code === "ENOENT" || error.code === "ENOTDIR")
   );
 }
+
+/** The artifact tools the model is offered: the listed ones (or the defaults) that access allows. */
+export function offeredArtifactTools(
+  access: "read-write" | "read-only" | "off",
+  tools: readonly ArtifactToolName[] = DEFAULT_ARTIFACT_TOOLS,
+): ArtifactToolName[] {
+  if (access === "off") return [];
+  return ARTIFACT_TOOL_NAMES.filter(
+    (name) =>
+      tools.includes(name) && (access === "read-write" || !ARTIFACT_WRITE_TOOLS.includes(name)),
+  );
+}

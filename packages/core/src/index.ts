@@ -55,6 +55,7 @@ export {
   ARTIFACT_TOOL_NAMES,
   ARTIFACT_WRITE_TOOLS,
   DEFAULT_ARTIFACT_TOOLS,
+  offeredArtifactTools,
   SKILL_TOOL_NAME,
   TASK_TOOL_NAME,
 } from "./tool-name-validation.js";

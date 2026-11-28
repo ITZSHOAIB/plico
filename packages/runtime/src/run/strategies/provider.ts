@@ -1,8 +1,8 @@
 import type { ArtifactToolName, JsonSchema, ProjectConfig } from "@plico-ai/contracts";
 import {
   ARTIFACT_TOOL_NAMES,
-  ARTIFACT_WRITE_TOOLS,
   DEFAULT_ARTIFACT_TOOLS,
+  offeredArtifactTools,
   type Skill,
 } from "@plico-ai/core";
 import { RunCancelled, type RunContext } from "../../engine/index.js";
@@ -58,8 +58,10 @@ export async function runProviderBackedRun(
   const allTools = [...tools, ...builtInArtifactTools, ...skillTools, ...delegates];
   const toolsByName = new Map(allTools.map((tool) => [tool.name, tool]));
   const artifactAccess = toolset?.artifactAccess ?? config.artifacts?.access ?? "read-write";
-  const artifactTools = config.artifacts?.tools ?? DEFAULT_ARTIFACT_TOOLS;
-  const refusal = (name: string) => artifactToolRefusal(name, artifactAccess, artifactTools);
+  const enabledArtifactTools = config.artifacts?.tools ?? DEFAULT_ARTIFACT_TOOLS;
+  const offeredArtifacts = offeredArtifactTools(artifactAccess, enabledArtifactTools);
+  const refusal = (name: string) =>
+    artifactToolRefusal(name, artifactAccess, enabledArtifactTools, offeredArtifacts);
 
   const providerTools = allTools
     .filter((tool) => refusal(tool.name) === undefined)
@@ -237,11 +239,10 @@ function artifactToolRefusal(
   toolName: string,
   access: NonNullable<ProjectConfig["artifacts"]>["access"],
   enabled: readonly ArtifactToolName[],
+  offered: readonly ArtifactToolName[],
 ): string | undefined {
   const name = toolName as ArtifactToolName;
-  if (!ARTIFACT_TOOL_NAMES.includes(name)) return undefined;
+  if (!ARTIFACT_TOOL_NAMES.includes(name) || offered.includes(name)) return undefined;
   if (!enabled.includes(name)) return `Artifact tool ${toolName} is not listed in artifacts.tools.`;
-  if (access === "off" || (access === "read-only" && ARTIFACT_WRITE_TOOLS.includes(name)))
-    return `Artifact tool ${toolName} is disabled by artifacts.access="${access}".`;
-  return undefined;
+  return `Artifact tool ${toolName} is disabled by artifacts.access="${access}".`;
 }
