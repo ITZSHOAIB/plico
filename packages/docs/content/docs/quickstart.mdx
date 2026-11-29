@@ -28,8 +28,9 @@ a model in steps 3 to 5, an API key.
     LiteLLM). Run `create-plico` with no directory to be asked for the directory, name and
     provider, where you can also pick no provider. With a directory and no `--provider`, the
     project has no model and runs `--dry` only. The
-    scaffold has the project folders, a `package.json` with `dev`, `validate` and `eval`
-    scripts, a `.env.example` and a `.gitignore`.
+    scaffold has the project folders, `agents/` with the researcher, writer and reviewer,
+    an `AGENTS.md` for coding agents and a `CLAUDE.md` that imports it, a `package.json` with
+    `dev`, `validate` and `eval` scripts, a `.env.example` and a `.gitignore`.
   </Step>
   <Step>
     ### Validate and dry run
@@ -41,6 +42,8 @@ a model in steps 3 to 5, an API key.
 
     `plico validate` prints `Valid Plico project: .` and otherwise names the file at fault. A dry
     run uses a scripted model, so it needs no key, and ends with `run.completed: completed`.
+    `validate`, `run --dry`, `eval` and `readiness` all work without a key. Readiness exits 0
+    and warns about `provider.credentials` until the key is set.
   </Step>
   <Step>
     ### Add your key

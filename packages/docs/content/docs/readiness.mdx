@@ -27,6 +27,10 @@ The report groups diagnostics by subsystem. An excerpt:
 14 ok, 2 warning(s), 0 error(s)
 ```
 
+Some checks appear only when they apply: `env.loaded`, `provider.config`, `run.output`,
+`agents.tools`, `threads.store`, `evals.comparison`, `evals.judge` and `mcp.<serverId>`. A fresh
+project without a `.env` shows fewer, such as `9 ok, 2 warning(s), 0 error(s)`.
+
 Each diagnostic has a severity (`ok`, `warning` or `error`), a subsystem and a message, and
 sometimes the file it points at. `plico readiness` exits 1 when there is an error and 0 otherwise,
 so warnings do not fail CI. A missing model key is a warning, because dry runs and scripted evals
