@@ -13,8 +13,12 @@ for a person. Three evals prove the approval rules. Everything here runs with no
 npm create plico@latest refund-agent
 cd refund-agent
 npm install
-rm evals/smoke.script.json
+rm -r agents workflows evals/*.script.json
 ```
+
+The scaffold starts as a supervisor with specialists, a workflow and three eval cases. This
+example is a single agent, so the commands remove them; the scaffold's `delegate` eval fails once
+`agent.md` no longer lists its specialists.
 
 Replace `agent.md`:
 
