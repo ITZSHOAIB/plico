@@ -95,7 +95,7 @@ one set of instructions, add `agents/researcher.md` and list it under `agents:` 
 frontmatter: the agent gets a `delegate_researcher` tool that runs the researcher as a child run.
 A `workflows/reply.ts` file calls agents in a fixed order, such as draft, review and revise, with
 plain `await` and `for`. Child runs share the root's approvals, cancellation and token totals.
-See [Specialists and workflows](https://plico.sohab.dev/docs/multi-agent).
+See [Multi-agent: specialists and workflows](https://plico.sohab.dev/docs/multi-agent).
 
 ## Why Plico
 
