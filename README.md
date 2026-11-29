@@ -90,12 +90,12 @@ Declare an `output` schema in `agent.md` frontmatter or `plico.config.ts` to req
 structured result. The final `run.completed` event and run result include `structuredOutput`;
 `output` stays text. `GET /v1/schemas` lets clients discover the declared shapes. See [Structured output](https://plico.sohab.dev/docs/structured-output).
 
-**Specialists and workflows** are optional. One `agent.md` is a complete agent. When it outgrows
+**Subagents and workflows** are optional. One `agent.md` is a complete agent. When it outgrows
 one set of instructions, add `agents/researcher.md` and list it under `agents:` in `agent.md`
 frontmatter: the agent gets a `delegate_researcher` tool that runs the researcher as a child run.
 A `workflows/reply.ts` file calls agents in a fixed order, such as draft, review and revise, with
 plain `await` and `for`. Child runs share the root's approvals, cancellation and token totals.
-See [Multi-agent: specialists and workflows](https://plico.sohab.dev/docs/multi-agent).
+See [Multi-agent: subagents and workflows](https://plico.sohab.dev/docs/multi-agent).
 
 ## Why Plico
 

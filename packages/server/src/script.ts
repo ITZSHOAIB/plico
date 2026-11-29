@@ -41,7 +41,7 @@ export function readScript(
 
 /**
  * Checks every step, including those a delegation or workflow agent call replays. A `delegate_<id>`
- * call with a nested `script` runs that specialist instead of a handler, so it needs no `result`.
+ * call with a nested `script` runs that subagent instead of a handler, so it needs no `result`.
  */
 function refuseHandlers(script: DryRunScriptStep[], path: string): void {
   for (const [index, step] of script.entries()) {

@@ -48,7 +48,7 @@ The same report is served at `GET /v1/readiness` and shown in Studio's **Readine
 | `artifacts.access` | The `artifacts.access` mode and the artifact tools the model is offered. |
 | `tools.discovery` | Each `.tool.ts` file loads and its schema is valid, and names are unique. Warns when there are no tools. |
 | `approvals.policy` | Every tool named in `approvals.tools` exists, and no `"none"` override tries to lift a tool's own requirement. Built-in artifact tools can be gated too. |
-| `agents.tools` | A delegated specialist or a supervisor with no `tools` list inherits tools that need approval. See [Specialists and workflows](/docs/multi-agent#agent-frontmatter). |
+| `agents.tools` | A delegated subagent or a supervisor with no `tools` list inherits tools that need approval. See [Subagents and workflows](/docs/multi-agent#agent-frontmatter). |
 | `mcp.<serverId>` | A short probe connects to each configured MCP server and checks that it advertises every allowlisted tool. |
 | `evals.fixtures` | `evals/` exists and has cases. |
 | `evals.results` | The latest `plico eval` report exists, passed, and is newer than the case files. |

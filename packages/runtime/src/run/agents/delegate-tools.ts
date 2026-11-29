@@ -19,7 +19,7 @@ const taskSchema = {
       type: "string",
       minLength: 1,
       description:
-        "Everything the specialist needs: it does not see this conversation. Reference artifacts by path.",
+        "Everything the subagent needs: it does not see this conversation. Reference artifacts by path.",
     },
   },
   required: ["task"],
@@ -27,12 +27,12 @@ const taskSchema = {
 } as const;
 
 /** One `delegate_<id>` tool. The strategies run it through the toolset, never its handler. */
-async function delegateTool(specialist: AgentDefinition): Promise<DeclaredTool> {
-  const schema = await normalizeInputSchema(taskSchema, specialist.source, specialist.file);
+async function delegateTool(subagent: AgentDefinition): Promise<DeclaredTool> {
+  const schema = await normalizeInputSchema(taskSchema, subagent.source, subagent.file);
   return {
-    name: delegateToolName(specialist.id),
-    description: specialist.description ?? specialist.id,
-    source: specialist.source,
+    name: delegateToolName(subagent.id),
+    description: subagent.description ?? subagent.id,
+    source: subagent.source,
     inputSchema: schema.jsonSchema,
     capabilities: [],
     approval: { required: false },
@@ -42,7 +42,7 @@ async function delegateTool(specialist: AgentDefinition): Promise<DeclaredTool> 
     },
     parseInput: schema.parse,
     handler: async () => {
-      throw new Error(`${delegateToolName(specialist.id)} runs as a child run.`);
+      throw new Error(`${delegateToolName(subagent.id)} runs as a child run.`);
     },
   };
 }
@@ -62,8 +62,8 @@ export async function createAgentToolset(
 ): Promise<AgentToolset> {
   const delegates = await Promise.all(
     agent.agents.flatMap((id) => {
-      const specialist = tree.agents.get(id);
-      return specialist ? [delegateTool(specialist)] : [];
+      const subagent = tree.agents.get(id);
+      return subagent ? [delegateTool(subagent)] : [];
     }),
   );
   const budget = agent.maxDelegations ?? DEFAULT_MAX_DELEGATIONS;

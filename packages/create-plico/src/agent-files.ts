@@ -1,5 +1,5 @@
 /**
- * The specialists, the reply workflow and their scripted evals. `agent.md` delegates to the
+ * The subagents, the reply workflow and their scripted evals. `agent.md` delegates to the
  * researcher; the workflow runs the writer and reviewer in a draft, review and revise loop.
  */
 export function multiAgentFiles(): Record<string, string> {

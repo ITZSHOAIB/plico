@@ -19,7 +19,7 @@ export interface AgentToolset {
   /** Synthetic `delegate_<id>` tools, shown to the model after the project tools. */
   delegates: DeclaredTool[];
   /**
-   * Runs the specialist behind a delegate tool as a child run and returns the tool result.
+   * Runs the subagent behind a delegate tool as a child run and returns the tool result.
    * `segment` names the child under its parent, such as `d0-1`.
    */
   delegate(

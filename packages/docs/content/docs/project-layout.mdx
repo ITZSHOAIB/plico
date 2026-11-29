@@ -22,10 +22,10 @@ Two folders are optional:
 
 | Path | Purpose |
 | --- | --- |
-| `agents/` | Specialist agents, one `<id>.md` file each, that a supervisor can delegate to. |
+| `agents/` | Subagents, one `<id>.md` file each, that a supervisor can delegate to. |
 | `workflows/` | Workflows, one `<id>.ts` file each, that call agents in a fixed order. |
 
-See [Specialists and workflows](/docs/multi-agent).
+See [Subagents and workflows](/docs/multi-agent).
 
 The optional `mcpServers` config declares stdio and Streamable HTTP tool sources with
 explicit allowlists. Loading and validation remain offline. The runtime provides

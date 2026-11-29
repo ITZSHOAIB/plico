@@ -30,7 +30,7 @@ The config can import local TypeScript modules and the project's installed packa
 | `name` | string | required | The project name. Recorded on `run.started`. |
 | `description` | string | none | Free text about the project. Served by `GET /v1/project`. |
 | `template` | string | none | The starter the project came from. `create-plico` writes `"internal-ops"`. |
-| `entry` | string | `"main"` | The agent or workflow a run starts with when the caller picks none. See [Specialists and workflows](/docs/multi-agent). |
+| `entry` | string | `"main"` | The agent or workflow a run starts with when the caller picks none. See [Subagents and workflows](/docs/multi-agent). |
 
 ## model
 
@@ -124,11 +124,11 @@ file in `agents/` takes the same keys.
 | `model` | the project `model` | A partial override; it takes the same keys as the project `model`. |
 | `tools` | every project tool | The tools this agent may call. `tools: []` gives it none. |
 | `skills` | every skill | The skills this agent may load. |
-| `agents` | none | The specialists this agent may delegate to. |
+| `agents` | none | The subagents this agent may delegate to. |
 | `artifacts` | the project's `artifacts.access` | Can only narrow it, such as `read-only`. |
 | `maxDelegations` | `8` | Delegations per run of this agent. |
 
-See [Specialists and workflows](/docs/multi-agent#agent-frontmatter).
+See [Subagents and workflows](/docs/multi-agent#agent-frontmatter).
 
 ## Other project files
 

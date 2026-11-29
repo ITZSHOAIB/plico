@@ -186,7 +186,7 @@ describe("checkReadiness", () => {
     });
   });
 
-  it("warns when a delegated specialist inherits a tool that needs approval", async () => {
+  it("warns when a delegated subagent inherits a tool that needs approval", async () => {
     const root = await scaffold();
     await mkdir(join(root, "agents"));
     await writeFile(
