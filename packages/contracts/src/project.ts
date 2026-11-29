@@ -48,6 +48,16 @@ export interface ProjectConfig {
     maxSteps?: number;
     retries?: number;
     retryDelayMs?: number;
+    /** The model's context window in tokens. Defaults to Plico's catalog of known models. */
+    contextWindow?: number;
+  };
+  /** Context compaction for long threads and tool loops. On by default. */
+  compaction?: {
+    enabled?: boolean;
+    /** The share of the context window that triggers compaction. Defaults to 0.85. */
+    threshold?: number;
+    /** The `provider:model` that writes summaries. Defaults to the agent's model. */
+    model?: string;
   };
   /** Shape of the input the agent accepts. `input` in `agent.md` overrides it. */
   input?: ToolInputSchema;
