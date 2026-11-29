@@ -1,6 +1,7 @@
 import type { Span } from "@opentelemetry/api";
 import type { JsonSchema, RunResult } from "@plico-ai/contracts";
 import { type AgentDefinition, resolveAgentArtifacts } from "@plico-ai/core";
+import { resolveSummarizer } from "../../compaction/summarize.js";
 import type { RunContext } from "../../engine/index.js";
 import type { InMemoryEventLog } from "../../events.js";
 import { discoverRunTools } from "../../mcp/run-tools.js";
@@ -79,6 +80,7 @@ export async function executeAgent(
         skills,
         outputSchema,
         toolset,
+        resolveSummarizer(project.config, model, provider, options.providerForModel),
       )
     : runDryStrategy(
         traced,
