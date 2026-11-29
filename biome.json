@@ -6,7 +6,8 @@
     "lineWidth": 100
   },
   "files": {
-    "ignoreUnknown": true
+    "ignoreUnknown": true,
+    "includes": ["**", "!packages/runtime/src/compaction/model-windows.ts"]
   },
   "css": {
     "parser": {
