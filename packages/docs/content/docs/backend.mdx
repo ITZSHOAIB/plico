@@ -18,7 +18,7 @@ const thread = await plico.threads.create({ metadata: { userId: "u-1" } });
 await plico.threads.send(thread.id, "Summarise my open tickets", { context: { actor: "u-1" } });
 ```
 
-Pass `agent: "researcher"` to `threads.create` to bind a thread to a [specialist](/docs/multi-agent) instead of the entry agent.
+Pass `agent: "researcher"` to `threads.create` to bind a thread to a [subagent](/docs/multi-agent) instead of the entry agent.
 
 Call `await plico.close()` before the process exits. See [Threads](/docs/threads) for the programmatic API.
 
@@ -55,8 +55,10 @@ export const PATCH = handler;
 
 - **`scope`** is a JSON object you compute per request. Plico stamps it on new threads and runs as their `metadata`, and answers `404` for anything it does not match: threads, runs, events, artifacts, cancel and approvals. A client cannot widen it or set its own `metadata`. A `scope` function that throws or returns anything but an object fails the request with a `500`.
 - **`context`** is host data for the runs a request causes. Tools read it as `ctx.context`, and `run.started` and `approval.decided` record it. Keep secrets out of it.
-- A scoped mount does not serve `/v1/project`, `/v1/instructions`, `/v1/eval`, `/v1/readiness` or `/v1/runs/dry`. It does serve `/v1/schemas`, so your clients can read the input and output shapes.
+- A scoped mount does not serve `/v1/project`, `/v1/instructions`, `/v1/tools`, `/v1/eval`, `/v1/readiness` or `/v1/runs/dry`. It does serve `/v1/schemas`, so your clients can read the input and output shapes.
 - `basePath` removes a mount path when your framework does not. A body your framework already parsed into `req.body` is used as is.
+
+See [Scope and metadata](/docs/access) for metadata filters, request context and who approved a tool call, and [Streaming](/docs/streaming) to show a reply as it is written.
 
 A complete Express app is in `examples/express-host`.
 

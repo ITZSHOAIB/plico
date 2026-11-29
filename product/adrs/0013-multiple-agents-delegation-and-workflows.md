@@ -2,6 +2,8 @@
 
 Status: accepted (2026-11-27), delivered by epic #141. Research: `product/audits/0010-multi-agent-workflow-design-research.md` and `product/audits/0011-multi-agent-need-and-workflow-shape.md`.
 
+Terminology (2026-11-29): "specialist" is now called "subagent", the term users search for. The design below is unchanged; read "specialist" as "subagent".
+
 One Plico project holds several named agents. Root `agent.md` is still the only required one. An agent becomes a supervisor by listing specialists, and a workflow file fixes the order of agent calls when that matters. Every delegation and workflow agent call is a child run that executes inside its root run's engine run.
 
 ## Decision

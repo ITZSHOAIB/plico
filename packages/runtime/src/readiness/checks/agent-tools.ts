@@ -5,7 +5,7 @@ import type { DeclaredTool, ReadinessDiagnostic } from "../../types/index.js";
 import { makeDiagnostic } from "../diagnostic.js";
 
 /**
- * A specialist without a `tools` list inherits every project tool. When one of those needs approval,
+ * A subagent without a `tools` list inherits every project tool. When one of those needs approval,
  * a delegation can stop the whole run on a tool the supervisor never meant to hand over. A
  * supervisor that inherits tools can call them directly instead of delegating.
  */

@@ -36,18 +36,37 @@ was loaded. Keep `.env` out of git.
 Set `model.apiKeyEnv` to read the key from another variable. Set `model.baseURL` to change the
 endpoint. For `openai` and `openai-compatible`, `OPENAI_BASE_URL` is the fallback.
 
-## Structured results
+## Structured output
 
-When the agent declares an `output` schema, `anthropic`, `google` and `openai` use their native
-structured response format for object schemas. Choose a model that supports that format.
-`openai-compatible` and project provider modules use a `submit_result` tool instead, as do
-non-object output schemas. Plico validates the final value in both paths. The tool path allows
-one repair turn for missing or invalid output. See [run schemas](/docs/project-layout#agentmd-frontmatter).
+With an `output` schema, `anthropic`, `google` and `openai` use their native structured response
+format for object schemas. `openai-compatible` and project provider modules use Plico's
+`submit_result` tool. See [Structured output](/docs/structured-output#how-the-model-returns-it).
+
+## Retries and step limits
+
+`model.retries` (default `2`) and `model.retryDelayMs` (default `100`) control how the engine
+retries a model call that fails with a retryable error. `model.maxSteps` (default `10`) limits the
+model turns in one run. See [Durable execution](/docs/durable-execution#retries) and the
+[configuration reference](/docs/configuration#model).
 
 ## Long conversations
 
 When a thread outgrows the model's context window, the run fails with a clear message to start a
 new thread or choose a model with a larger context. Plico does not retry this error.
+
+## Local models (Ollama)
+
+Run a local model through Ollama's OpenAI-compatible endpoint. Ollama ignores the key, but Plico
+needs the variable to hold a non-empty value, such as `OLLAMA_API_KEY=ollama` in `.env`.
+
+```ts title="plico.config.ts"
+model: { provider: "openai-compatible", name: "llama3.2",
+  baseURL: "http://localhost:11434/v1", apiKeyEnv: "OLLAMA_API_KEY" }
+```
+
+Small local models often send tool arguments with the wrong type, such as a number as a string.
+Plico returns the validation error to the model so it can correct the call; see
+[Tools](/docs/tools#when-a-tool-call-fails).
 
 ## Other providers
 
@@ -61,10 +80,6 @@ model: { provider: "openai-compatible", name: "anthropic/claude-sonnet-5-5",
 // LiteLLM proxy
 model: { provider: "openai-compatible", name: "my-model",
   baseURL: "http://localhost:4000/v1", apiKeyEnv: "LITELLM_API_KEY" }
-
-// Ollama (any non-empty key works)
-model: { provider: "openai-compatible", name: "llama3.2",
-  baseURL: "http://localhost:11434/v1", apiKeyEnv: "OLLAMA_API_KEY" }
 
 // Vercel AI Gateway
 model: { provider: "openai-compatible", name: "anthropic/claude-sonnet-5-5",

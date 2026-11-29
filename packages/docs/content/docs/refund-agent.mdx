@@ -5,7 +5,7 @@ icon: Receipt
 ---
 
 A complete small agent: `lookup_order` reads an order, and `issue_refund` moves money, so it waits
-for a person. Three evals prove the approval rules. Everything here runs with no API key.
+for a person. Three evals cover the approval rules. Everything here runs with no API key.
 
 ## Create the project
 
@@ -13,8 +13,12 @@ for a person. Three evals prove the approval rules. Everything here runs with no
 npm create plico@latest refund-agent
 cd refund-agent
 npm install
-rm evals/smoke.script.json
+rm -r agents workflows evals/*.script.json
 ```
+
+The scaffold starts as a supervisor with subagents, a workflow and three eval cases. This
+example is a single agent, so the commands remove them; the scaffold's `delegate` eval fails once
+`agent.md` no longer lists its subagents.
 
 Replace `agent.md`:
 
@@ -115,6 +119,13 @@ Three cases cover the approval path. See [Evals](/docs/evals) for the format.
   "expect": { "status": "failed" }
 }
 ```
+
+The case format has no check for a denial, so `refund-denied` alone does not prove one. `status:
+failed` also passes when the script itself fails. If `issue_refund` has no approval gate, the case
+still passes, with `script step 2 approval.decide must follow a tool.call that needs approval.`
+under it. The other two cases catch a missing gate: `refund-approved` fails instead of completing,
+and `refund-held` completes instead of waiting. To confirm the denial, read the line under
+`refund-denied` in the results below: it says `Approval for issue_refund was denied.`
 
 ## Check it
 

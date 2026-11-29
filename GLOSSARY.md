@@ -62,15 +62,15 @@ _Avoid_: Default bot, root agent
 
 **Supervisor**:
 An ordinary agent that lists other agents under `agents:` in its frontmatter, so it may delegate to them.
-_Avoid_: Orchestrator, manager agent
+_Avoid_: Orchestrator (it could mean the engine, a supervisor or a workflow), manager agent
 
-**Specialist**:
-An agent another agent delegates to. It needs a `description`, which the supervisor reads to decide when to use it.
-_Avoid_: Subagent, worker
+**Subagent**:
+An agent another agent delegates to. It needs a `description`, which the supervisor reads to decide when to use it. It is an ordinary agent file: it can also be the entry agent, bind a thread or be called by a workflow. Subagent is the term Claude Code and most agent frameworks use, so users search for it.
+_Avoid_: Specialist (the earlier name), worker (engine processes are workers)
 
 **Delegation**:
-A supervisor calling a specialist through its synthetic `delegate_<id>` tool. The specialist runs its own loop on the task and returns the result as the tool result.
-_Avoid_: Handoff (a specialist taking over the conversation, which Plico does not do)
+A supervisor calling a subagent through its synthetic `delegate_<id>` tool. The subagent runs its own loop on the task and returns the result as the tool result.
+_Avoid_: Handoff (a subagent taking over the conversation, which Plico does not do)
 
 **Workflow**:
 A `workflows/<id>.ts` file whose `run` function fixes the order of agent calls with plain TypeScript. Only `agent()` and `step()` are durable.
