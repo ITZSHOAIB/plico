@@ -48,7 +48,7 @@ jobs:
           git push --force origin "$BRANCH"
           if [ -z "$(gh pr list --head "$BRANCH" --json number -q '.[].number')" ]; then
             gh pr create --head "$BRANCH" --title 'chore(runtime): refresh model context windows' \
-              --body 'Weekly refresh of `packages/runtime/src/compaction/model-windows.ts` from https://models.dev.'
+              --body 'Weekly refresh of packages/runtime/src/compaction/model-windows.ts from https://models.dev.'
           fi
           # Pushes made with the built-in token start no workflows, so run CI on the new head.
           gh workflow run ci.yml --ref "$BRANCH"
