@@ -66,7 +66,8 @@ as `contextTokens`.
 
 If the provider rejects a request as too long, Plico compacts even below the threshold and retries
 the call once. The run records a `run.warning` with phase `compaction`. If there is nothing left
-to clear or summarize, or the retry is rejected too, the run fails.
+to clear or summarize, or the retry is rejected too, the run fails with `run.error` phase
+`compaction` and the message "compaction could not help".
 
 If the summary call itself fails, the run fails with `run.error` phase `compaction`.
 
@@ -84,6 +85,7 @@ Each compaction writes a `context.compacted` event:
 | `contextWindow` | The window Plico used. |
 | `model`, `usage` | The model that wrote the summary and its token usage. |
 
-The summary call is a durable step, like a model call. A run that resumes after a crash or an
+The summary's token usage counts toward the run's totals and eval token budgets. The summary call is
+a durable step, like a model call. A run that resumes after a crash or an
 approval reuses the recorded summary instead of asking for a new one. See
 [Durable execution](/docs/durable-execution).
