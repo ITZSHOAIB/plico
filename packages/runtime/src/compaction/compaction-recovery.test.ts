@@ -60,6 +60,24 @@ describe("context compaction recovery", () => {
     });
   });
 
+  it("fails the run when the retry after compaction is rejected too", async () => {
+    const root = await compactionProject('model: { provider: "openai", name: "gpt-5-mini" }');
+    const provider = fakeProvider(() => tooLong());
+
+    const run = await runProject(root, {
+      message: "now",
+      provider,
+      history: threadHistory(4, 120_000),
+    });
+
+    expect(run.status).toBe("failed");
+    expect(provider.requests).toHaveLength(2);
+    expect(run.events.find((event) => event.type === "run.error")?.payload).toMatchObject({
+      phase: "compaction",
+      message: expect.stringContaining("compaction could not help"),
+    });
+  });
+
   it("fails the run in the compaction phase when the summary cannot be written", async () => {
     const root = await compactionProject(
       'model: { provider: "openai", name: "unlisted-model", contextWindow: 6000 }',

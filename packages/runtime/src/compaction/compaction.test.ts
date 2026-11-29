@@ -1,6 +1,12 @@
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { createSqliteEventStore, createSqliteThreadStore, runProject } from "../index.js";
+import {
+  createSqliteEventStore,
+  createSqliteThreadStore,
+  type RunProjectOptions,
+  runProject,
+  runUsage,
+} from "../index.js";
 import {
   compacted,
   compactionProject,
@@ -78,42 +84,17 @@ describe("context compaction", () => {
       "recent answer",
       "now",
     ]);
-    // The summarizer's own request is not logged as a model turn.
+    // The summarizer's own request is not logged as a model turn, but its usage counts.
     expect(run.events.filter((event) => event.type === "model.request")).toHaveLength(1);
+    expect(runUsage(run.events)).toEqual({ inputTokens: 50, outputTokens: 6 });
   });
 
   it("starts a thread run from the latest summary an earlier run wrote", async () => {
-    const root = await compactionProject("");
-    const databasePath = join(root, "state.sqlite");
-    const eventStore = createSqliteEventStore({ databasePath });
-    const thread = await createSqliteThreadStore({ databasePath }).createThread();
-    vi.spyOn(eventStore, "getThreadRunEvents").mockResolvedValue([
-      {
-        schemaVersion: 1,
-        streamType: "run",
-        streamId: "run-old",
-        runId: "run-old",
-        id: "evt-0001",
-        sequence: 1,
-        timestamp: new Date(0).toISOString(),
-        type: "context.compacted",
-        payload: {
-          kind: "summary",
-          threadMessages: 6,
-          summary: "EARLIER",
-          tokensBefore: 9000,
-          tokensAfter: 100,
-          contextWindow: 128000,
-        },
-      },
-    ]);
     const provider = fakeProvider(() => done());
 
-    const run = await runProject(root, {
+    const run = await runAfterSummary("", 6, {
       message: "now",
       provider,
-      eventStore,
-      threadId: thread.id,
       history: threadHistory(6),
     });
 
@@ -126,6 +107,23 @@ describe("context compaction", () => {
       "recent answer",
       "now",
     ]);
+  });
+
+  it("builds a new summary on top of the earlier one", async () => {
+    const provider = fakeProvider(() => done());
+
+    const run = await runAfterSummary(smallWindow(6000), 2, {
+      message: "now",
+      provider,
+      history: threadHistory(8),
+    });
+
+    expect(run.status).toBe("completed");
+    const prompt = provider.summaries[0]?.messages[1]?.content;
+    expect(prompt).toContain("Earlier summary:\nEARLIER");
+    expect(prompt).toContain("h2 ");
+    expect(prompt).not.toContain("h1 ");
+    expect(compacted(run.events)).toMatchObject([{ kind: "summary", threadMessages: 8 }]);
   });
 
   it("leaves requests untouched when compaction is off", async () => {
@@ -145,3 +143,36 @@ describe("context compaction", () => {
     ).toEqual([]);
   });
 });
+
+/** Runs a thread whose earlier run summarized its first `threadMessages` messages as "EARLIER". */
+async function runAfterSummary(
+  fields: string,
+  threadMessages: number,
+  options: Pick<RunProjectOptions, "message" | "provider" | "history">,
+) {
+  const root = await compactionProject(fields);
+  const databasePath = join(root, "state.sqlite");
+  const eventStore = createSqliteEventStore({ databasePath });
+  const thread = await createSqliteThreadStore({ databasePath }).createThread();
+  vi.spyOn(eventStore, "getThreadRunEvents").mockResolvedValue([
+    {
+      schemaVersion: 1,
+      streamType: "run",
+      streamId: "run-old",
+      runId: "run-old",
+      id: "evt-0001",
+      sequence: 1,
+      timestamp: new Date(0).toISOString(),
+      type: "context.compacted",
+      payload: {
+        kind: "summary",
+        threadMessages,
+        summary: "EARLIER",
+        tokensBefore: 9000,
+        tokensAfter: 100,
+        contextWindow: 128000,
+      },
+    },
+  ]);
+  return runProject(root, { ...options, eventStore, threadId: thread.id });
+}
