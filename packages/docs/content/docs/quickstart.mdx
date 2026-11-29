@@ -4,8 +4,9 @@ description: Scaffold a project, validate it, run it with a model, and approve a
 icon: Rocket
 ---
 
-`create-plico` generates the internal-ops starter and the `plico` CLI validates, runs and serves
-it. Steps 1 and 2 take a few minutes and need no API key. You need Node 22.18 or later and, to chat with
+`create-plico` generates a starter project: a supervisor agent with three subagents
+(researcher, writer, reviewer), a reply workflow and three eval cases, with no tools yet. The
+`plico` CLI validates, runs and serves it. Steps 1 and 2 take a few minutes and need no API key. You need Node 22.18 or later and, to chat with
 a model in steps 3 to 5, an API key.
 
 <Callout>
@@ -27,8 +28,9 @@ a model in steps 3 to 5, an API key.
     LiteLLM). Run `create-plico` with no directory to be asked for the directory, name and
     provider, where you can also pick no provider. With a directory and no `--provider`, the
     project has no model and runs `--dry` only. The
-    scaffold has the project folders, a `package.json` with `dev`, `validate` and `eval`
-    scripts, a `.env.example` and a `.gitignore`.
+    scaffold has the project folders, `agents/` with the researcher, writer and reviewer,
+    an `AGENTS.md` for coding agents and a `CLAUDE.md` that imports it, a `package.json` with
+    `dev`, `validate` and `eval` scripts, a `.env.example` and a `.gitignore`.
   </Step>
   <Step>
     ### Validate and dry run
@@ -40,6 +42,8 @@ a model in steps 3 to 5, an API key.
 
     `plico validate` prints `Valid Plico project: .` and otherwise names the file at fault. A dry
     run uses a scripted model, so it needs no key, and ends with `run.completed: completed`.
+    `validate`, `run --dry`, `eval` and `readiness` all work without a key. Readiness exits 0
+    and warns about `provider.credentials` until the key is set.
   </Step>
   <Step>
     ### Add your key
@@ -78,8 +82,8 @@ a model in steps 3 to 5, an API key.
     npm run eval
     ```
 
-    Evals run scripted cases with no provider. The scaffold ships one case, `evals/smoke.script.json`,
-    and the command prints `1/1 passed, 0 failed`. Add your own with [`--from-run`](/docs/cli#turn-a-run-into-a-case).
+    Evals run scripted cases with no provider. The scaffold ships three cases, `smoke`, `delegate` and
+    `reply`, and the command prints `3/3 passed, 0 failed`. Add your own with [`--from-run`](/docs/evals#turn-a-run-into-a-case).
     See [Evals](/docs/evals), or build a whole agent in [Example: a refund agent](/docs/refund-agent).
   </Step>
 </Steps>

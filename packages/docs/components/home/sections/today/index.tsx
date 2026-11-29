@@ -16,7 +16,7 @@ const groups = [
       "Artifact workspace with versions, diffs and exports",
       "Threads, and embedding in your own backend",
       "OpenTelemetry tracing",
-      "Specialist agents and workflows",
+      "Subagents and workflows",
     ],
   },
   {

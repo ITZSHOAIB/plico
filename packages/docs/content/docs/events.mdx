@@ -1,5 +1,5 @@
 ---
-title: Events
+title: Event log
 description: The event log every run writes, and how to read it.
 icon: Activity
 ---
@@ -48,7 +48,8 @@ version of the saved event, not of the HTTP API. The types are in `@plico-ai/con
 | `agent.returned` | The child run ended, with its `status`, `output` or `error`, and its token `usage` including its own children. |
 | `workflow.step` | A workflow `step()` ran, with its `name`. |
 | `artifact.workspace.created` | The run gets an artifact workspace. |
-| `artifact.file.written` | A file version is written, with its path, hash and version. |
+| `artifact.file.written` | A file version is written, with its path, hash and version, the writing `agentId`, and `from` when it was copied or moved. |
+| `artifact.file.deleted` | A file is deleted. The deletion takes the path's next version and records the `agentId`. |
 | `artifact.snapshot.created` | A workspace snapshot is recorded, with its file count. |
 | `run.waiting` | The run is parked on a decision. A parent waiting on a child's decision carries the child's `runId`. |
 | `run.completed` | The run finished, with its final text `output` and optional validated JSON `structuredOutput`. |

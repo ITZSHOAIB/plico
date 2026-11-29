@@ -46,7 +46,7 @@ export default defineWorkflow<{ request: string }>({
 });
 ```
 
-See [Specialists and workflows](https://plico.sohab.dev/docs/multi-agent).
+See [Subagents and workflows](https://plico.sohab.dev/docs/multi-agent).
 
 You do not need to install `@plico-ai/sdk` in the project. `plico validate` and `plico run` resolve it from the project when it is there, and fall back to the copy that comes with the CLI. Install it when you want editor types.
 

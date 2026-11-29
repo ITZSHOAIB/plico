@@ -1,11 +1,12 @@
 ---
-title: Approvals
-description: Hold a tool call until a person approves it.
+title: Human-in-the-loop approvals
+description: Human-in-the-loop (HITL) tool approval. Hold a tool call until a person approves or denies it.
 icon: ShieldCheck
 ---
 
-A tool that can do damage should wait for a person. When the model calls it, Plico records the
-request, parks the run, and runs the tool only after someone approves. The wait is part of the
+Approvals are Plico's human-in-the-loop (HITL) control: a tool that can do damage waits for a
+person. When the model calls it, Plico records the request, parks the run, and runs the tool only
+after someone approves. The wait is part of the
 [event log](/docs/events), so it survives a restart of the process.
 
 ## Require approval
@@ -89,7 +90,7 @@ was already decided. `"unknown"` means there is no such run.
 **From your backend**, call `plico.approvals.decide(runId, requestId, approved, { context })`.
 `context` records who decided on `approval.decided`. A client cannot supply it: Plico drops any
 `context` on a signal that comes over HTTP, so only your backend can say who approved. See
-[Use Plico from your backend](/docs/backend) and [Threads](/docs/threads#host-data-metadata-and-context).
+[Use Plico from your backend](/docs/backend) and [Scope and metadata](/docs/access#request-context).
 
 ## Try it without a key
 
@@ -129,8 +130,7 @@ approval is held unless an `approval.decide` step follows it. See [Evals](/docs/
 
 ## While a run waits
 
-A waiting run keeps the instructions and skills it started with. Edit `agent.md` or a skill and
-it continues with the old text; only new runs use the edit. A change to any TypeScript file in
-`tools/` ends the waiting run with `run.failed` before the tool runs, because Plico will not run
-different code from what the person approved. See [Project layout](/docs/project-layout#skills)
-and [Upgrading](/docs/upgrading).
+A waiting run keeps the instructions and skills it started with, and a change to any TypeScript
+file in `tools/` ends it with `run.failed` before the tool runs, because Plico will not run
+different code from what the person approved. See
+[Durable execution](/docs/durable-execution#what-a-resumed-run-keeps).

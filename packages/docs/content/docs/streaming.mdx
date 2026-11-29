@@ -1,0 +1,73 @@
+---
+title: Streaming
+description: Stream a run's events and the model's reply as it is written, over Server-Sent Events (SSE) or an async iterator.
+icon: Radio
+---
+
+Every run streams. The model's reply arrives as `model.delta` events while it is written, and every
+other event, such as a tool call or an approval request, arrives as it is recorded. A stream reads
+the same [event log](/docs/events) as everything else, so a client that drops off can pick up where
+it left off.
+
+## Over HTTP (SSE)
+
+`GET /v1/runs/<run-id>/events/stream` answers with `text/event-stream`. Each event is one SSE
+message:
+
+```text
+id: 7
+event: plico.event
+data: {"schemaVersion":1,"runId":"run-…","sequence":7,"type":"model.delta","payload":{"turn":0,"attemptId":"…","text":"Refunded "}}
+```
+
+- `id` is the event's `sequence`.
+- `event` is always `plico.event`; the event's own type is in `data.type`.
+- A `: heartbeat` comment keeps the connection open between events.
+- The stream ends after `run.completed`, `run.failed` or `run.cancelled`. A waiting run is not
+  finished, so its stream stays open until the decision arrives and the run ends.
+
+In a browser, `EventSource` reconnects on its own and sends the last `id` it saw:
+
+```ts
+const source = new EventSource(`/v1/runs/${runId}/events/stream`);
+source.addEventListener("plico.event", (message) => {
+  const event = JSON.parse(message.data);
+  if (event.type === "model.delta") append(event.payload.text);
+});
+```
+
+## Reconnect without gaps
+
+A reconnecting client sends `Last-Event-ID` with the last sequence it received, or adds
+`?after=<sequence>` to the URL. The stream starts with the events after it, so nothing is missed
+or repeated. `GET /v1/runs/<run-id>/events?after=<sequence>` returns the same events as one JSON
+response, without following the run.
+
+## From a thread
+
+Posting to `POST /v1/threads/<thread-id>/messages` returns the `runId` of the run it starts. Open
+that run's stream to show the reply as it arrives. When the run completes, its answer is also
+stored as the thread's assistant message. See [Threads](/docs/threads).
+
+## From your backend
+
+`plico.runs.events(runId, { after })` is an async iterator over the same events:
+
+```ts
+for await (const event of plico.runs.events(runId)) {
+  if (event.type === "model.delta") process.stdout.write(event.payload.text);
+}
+```
+
+It ends after the run's terminal event. `await plico.close()` ends any open iterators. See
+[Use Plico from your backend](/docs/backend).
+
+## Retries and the full reply
+
+Each model call writes `model.attempt`, then its `model.delta` events, then one `model.response`
+with the full text, token usage and tool calls. When a call is retried, the next attempt has a new
+`attemptId`; drop the text of an attempt that did not finish. Text the agent says to the user is
+also written once as `assistant.output`.
+
+Studio's Chat renders the deltas as Markdown while they arrive, and its run timeline groups them
+into one row. See [Studio](/docs/studio#chat).

@@ -1,0 +1,68 @@
+---
+title: Cancel runs
+description: Stop, interrupt or abort a run from the CLI, the HTTP API, your backend or Studio, and stop tool work early with an AbortSignal.
+icon: OctagonX
+---
+
+Cancelling a run stops it for good. The run writes `run.cancelled`, keeps its events, and its status
+becomes `cancelled`. A cancelled run is a terminal run: it does not resume.
+
+A cancel works on a running run and on a waiting one, such as a run parked on an
+[approval](/docs/approvals). It works from another process too, so `plico cancel` can stop a run
+that `plico serve` or your backend is executing.
+
+## Cancel a run
+
+**From the command line:**
+
+```bash
+plico runs .                  # find the run id
+plico cancel <run-id> .
+```
+
+It prints `Cancellation requested for run <run-id>.`, or says the run is already finished or
+cancelled. `--json` prints `{ "runId": "...", "result": "accepted" }`. An unknown run exits with
+code 1.
+
+Pressing Ctrl+C during `plico run` cancels that run.
+
+**Over HTTP:**
+
+```bash
+curl -X POST http://127.0.0.1:3000/v1/runs/<run-id>/cancel
+```
+
+The response is `{ "result": "accepted" }`. `"ignored"` means the run had already finished or been
+cancelled. `"unknown"` means the engine does not know the run.
+
+**From your backend**, call `plico.runs.cancel(runId)`. On a [scoped mount](/docs/access), a run
+outside the request's scope answers `404`.
+
+**In Studio**, **Stop** in Chat cancels the reply in progress, and the run inspector cancels an
+active run. See [Studio](/docs/studio).
+
+## Child runs
+
+Cancelling a run cancels its child runs. Cancelling a child run on its own is refused with 409
+`run.child`; cancel its root instead. See [Subagents and workflows](/docs/multi-agent#child-runs).
+
+## In a tool
+
+A tool handler receives `ctx.signal`, an `AbortSignal` that aborts when the run is cancelled. Pass
+it on so long work stops early:
+
+```ts
+handler: async ({ url }, ctx) => {
+  const response = await fetch(url, { signal: ctx.signal });
+  return response.text();
+},
+```
+
+A tool that ignores the signal runs to the end of its step, and the run stops before its next step.
+A model call in progress is aborted the same way.
+
+## Stranded runs
+
+A run that cannot continue, for example one waiting on a tool whose code you have since changed,
+stays `waiting` until you decide or cancel it. List runs with `plico runs` and cancel the ones you
+no longer need. See [Upgrading](/docs/upgrading#runs-that-are-waiting).

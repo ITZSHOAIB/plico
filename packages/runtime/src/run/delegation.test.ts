@@ -78,7 +78,7 @@ async function until(check: () => Promise<boolean>): Promise<void> {
 }
 
 describe("delegation", () => {
-  it("runs the specialist as a child run and returns its answer to the supervisor", async () => {
+  it("runs the subagent as a child run and returns its answer to the supervisor", async () => {
     const { root, marks } = await scaffold();
     const databasePath = join(root, "state.sqlite");
     const store = createSqliteEventStore({ databasePath });
@@ -235,7 +235,7 @@ describe("delegation", () => {
     ]);
   });
 
-  it("replays a scripted delegation with the specialist's own script", async () => {
+  it("replays a scripted delegation with the subagent's own script", async () => {
     const { root, marks } = await scaffold();
     const result = await runProject(root, {
       script: [

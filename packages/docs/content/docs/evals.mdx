@@ -1,6 +1,6 @@
 ---
-title: Evals
-description: Test cases written in Markdown, replayed in CI with no model and no API key.
+title: Evals and testing
+description: Test your agent with eval cases in Markdown. Replay them in CI with a mock model and mocked tools, or run them live with an LLM judge.
 icon: FlaskConical
 ---
 
@@ -214,7 +214,8 @@ model response of the run), the case's `input`, and its `expect` block as `expec
 
 ## The script
 
-The steps are the same ones `plico run --dry --script` takes, so you can try a case on its own:
+The script mocks the model and the tools: each step stands in for something the model would say
+or a tool would return, so a scripted case needs no model and runs tool code only where a step asks for it. The steps are the same ones `plico run --dry --script` takes, so you can try a case on its own:
 `plico run --dry --script evals/refund-approved.script.json .`.
 
 | Step | Fields |
@@ -226,7 +227,7 @@ The steps are the same ones `plico run --dry --script` takes, so you can try a c
 | `agent.call` | `agentId` and `script`. A workflow case takes one per `agent()` call, in order. |
 
 A `tool.call` to `delegate_<id>` takes a nested `script` instead of a `result`: the steps the
-specialist replays as its own child run. See [Specialists and workflows](/docs/multi-agent#evals).
+subagent replays as its own child run. See [Subagents and workflows](/docs/multi-agent#evals).
 
 Evals never run tool handlers by surprise. A `tool.call` step supplies the tool's output as
 `result`, and the run uses it instead of calling the handler. A step without `result` fails the case

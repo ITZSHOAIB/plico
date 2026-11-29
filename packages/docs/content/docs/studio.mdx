@@ -1,6 +1,6 @@
 ---
 title: Studio
-description: Inspect runs, approve tool calls, and chat with your agent.
+description: A local web UI to chat with your agent, inspect and replay runs, approve tool calls, and debug.
 icon: LayoutDashboard
 ---
 
@@ -12,15 +12,35 @@ Start the bundled Studio with `plico serve --studio <project>`. Beside a backend
 Studio has eight views in its left rail: Chat, Overview, Runs (the timeline, raw events and
 replay), Instructions, Tools, Artifacts, Evals and Readiness.
 
+## Overview
+
+**Overview** summarizes the project: its name, how many runs it has and the latest one, the latest
+eval result, the composed instructions, and the readiness checks with any that need attention.
+
+## Runs and run replay
+
+**Runs** lists saved runs. Open one for the run inspector, which has two tabs: **Timeline**, a
+readable list of the run's events, and **Raw events**, the JSON of each event.
+
+**Run replay** steps through a run's recorded events with **Previous event**, **Next event** and
+**Go to latest**. At each step the inspector shows only what was known at that point in the run.
+Replay only views a run. It does not run anything again or branch a new run from an earlier point.
+
+## Instructions
+
+**Instructions** shows the composed instructions the model receives, built from `agent.md` and the
+skill list, and the agent's declared input and output schemas. See [Skills](/docs/skills) and
+[Structured output](/docs/structured-output).
+
 ## Approvals
 
 Studio shows the run's event history and, when a tool call needs approval, its
 reason and input arguments. Approve the call to resume the run or deny it to stop
 the run before the tool executes. Each decision is recorded in the run's event log. See
-[Approvals](/docs/approvals) for the policy and the other ways to decide.
+[Human-in-the-loop approvals](/docs/approvals) for the policy and the other ways to decide.
 The run inspector also lets you cancel active runs.
 
-In a project with [specialists or workflows](/docs/multi-agent), the run list tags each run with
+In a project with [subagents or workflows](/docs/multi-agent), the run list tags each run with
 the agent or workflow it ran. The run inspector lists a run's child runs with their agent, task,
 status and tokens, and links each one; a child links back to its parent. A child's approval also
 shows on its root run, so it can be decided there, and a child run offers no cancel of its own.
@@ -46,17 +66,16 @@ does not connect to MCP servers. See [MCP configuration](/docs/tools#mcp-configu
 
 ## Readiness
 
-The Readiness view reports approval policy overrides that reference missing tools or
-conflict with a tool's declared approval requirement. It also reports whether
-model-facing artifact tools are configured as `read-write`, `read-only`, or `off`.
-An agent with an output schema also has a `run.output` diagnostic confirming that final results
-are validated before completion. Configured MCP servers get an `mcp.<serverId>` diagnostic from a
-short connectivity probe.
+The **Readiness** view shows the same report as `plico readiness`: keys, providers, tools, approval
+policy, artifact access, MCP servers, evals, storage and Studio itself. See
+[Readiness checks](/docs/readiness).
 
 ## Artifacts
 
 Open a run's **Artifacts** view to preview files, compare stored versions, and
-download the current workspace file. See [Artifacts](/docs/artifacts).
+download the current workspace file. Each file shows its version history with the agent
+that wrote each version, and a **Deleted files** list shows who removed a path and opens
+its history. See [Artifacts](/docs/artifacts).
 
 ## Eval report inspection
 

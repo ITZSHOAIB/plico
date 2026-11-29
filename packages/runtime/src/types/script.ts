@@ -13,7 +13,7 @@ export type DryRunScriptStep =
       result?: unknown;
       /** Run the real handler even when the run mocks tools. */
       live?: true;
-      /** For a `delegate_<id>` call: the steps the specialist's child run replays. */
+      /** For a `delegate_<id>` call: the steps the subagent's child run replays. */
       script?: DryRunScriptStep[];
     }
   | {

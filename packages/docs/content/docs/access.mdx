@@ -1,0 +1,80 @@
+---
+title: Scope and metadata
+description: Keep each user's or tenant's threads and runs separate in a multi-tenant app, and pass per-request context to tools.
+icon: KeyRound
+---
+
+Plico has no user model. Your backend owns users, login and permissions. To serve many users or
+tenants from one database, the host gives Plico three kinds of data: `scope` to filter every
+request, `metadata` to tag threads and runs, and `context` for the tools of one run. The host
+decides what they hold and enforces access; Plico applies them.
+
+## Scope
+
+`scope` is a JSON object the host computes per request on a [mounted API](/docs/backend):
+
+```ts
+app.use("/plico", requireLogin, plico.node({
+  scope: (request) => ({ userId: request.headers.get("x-user-id") ?? "" }),
+  context: (request) => ({ actor: request.headers.get("x-user-id") ?? "" }),
+}));
+```
+
+- Plico stamps the scope on new threads and runs as their `metadata`.
+- Every read and action on a thread or run the scope does not match answers `404`. That covers
+  threads, runs, events, artifacts, cancel and approvals.
+- A client cannot widen the scope or set its own `metadata`.
+- A `scope` function that throws or returns anything but an object fails the request with a `500`.
+- A scoped mount does not serve the project-level routes `/v1/project`, `/v1/instructions`,
+  `/v1/tools`, `/v1/eval`, `/v1/readiness` and `/v1/runs/dry`. It does serve `/v1/schemas`.
+
+Scope is a filter, not a permission system. Run your own authentication before the mount, and
+compute the scope from the logged-in user.
+
+## Metadata
+
+`metadata` is a JSON object kept with a thread or run. It is set when the thread or run is created
+and never changes. Use it to tag work with your own identifiers, such as a tenant or a ticket.
+
+```ts
+const thread = await plico.threads.create({ metadata: { tenant: "acme", ticket: "T-1" } });
+await plico.runs.start({ metadata: { tenant: "acme" } });
+```
+
+A thread's runs carry the thread's metadata. Lists filter by exact match on top-level keys:
+
+- `plico.threads.list({ metadata: { tenant: "acme" } })` and `plico.runs.list(...)` in your backend,
+- `GET /v1/threads?metadata=<url-encoded JSON>` and `GET /v1/runs?metadata=<url-encoded JSON>`
+  over HTTP.
+
+A key matches when its value is equal as JSON; a filter with several keys needs all of them.
+Metadata that is not a JSON object is rejected with `request.invalid`.
+
+## Request context
+
+`context` is JSON the host passes for one run. Tools read it as `ctx.context`:
+
+```ts
+await plico.threads.send(threadId, "Summarise my open tickets", { context: { actor: "u-1" } });
+await plico.runs.start({ context: { actor: "u-1" } });
+```
+
+```ts title="tools/list-tickets.tool.ts"
+handler: async (_input, ctx) => tickets.listFor(String(ctx.context?.actor)),
+```
+
+`ctx.context` is `undefined` when the host passed none. On a mounted API, the `context` option
+computes it per request.
+
+Plico records `context` on the run's `run.started` event, so a run that resumes after a restart,
+including one queued before the restart, gets the same value. Because the event log stores it,
+`context` must not carry secrets: pass an identifier and look up credentials inside the tool.
+
+The HTTP API does not accept `context` from a client.
+
+## Who approved
+
+`plico.approvals.decide(runId, requestId, approved, { context })` records the deciding context on
+`approval.decided`. An approval sent through a mounted API is recorded with that request's
+`context`. An approval signal sent to `POST /v1/runs/<run-id>/signal` has any `context` in its body
+dropped, so a client cannot say who decided. See [Human-in-the-loop approvals](/docs/approvals#decide).
