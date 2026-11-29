@@ -18,6 +18,7 @@
     "---Run---",
     "durable-execution",
     "threads",
+    "compaction",
     "streaming",
     "cancel",
     "studio",

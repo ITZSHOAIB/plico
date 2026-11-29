@@ -37,6 +37,9 @@ and its successful answer is recorded as an assistant message.
   agent; every run in the thread then uses that agent. An unknown agent returns 400
   `request.invalid`. See [Subagents and workflows](/docs/multi-agent).
 
+A long thread does not outgrow the model's context window: Plico summarizes its older messages
+and keeps the recent ones word for word. See [Context compaction](/docs/compaction).
+
 ## Titles
 
 Threads get a `title` once the conversation has a topic. After each of a thread's
