@@ -70,6 +70,27 @@ export interface PlicoEventPayloads {
     }>;
     maxSteps: number;
     tools: Array<{ name: string; description: string; inputSchema: unknown }>;
+    /** Estimated input tokens of this request, checked against the compaction threshold. */
+    contextTokens?: number;
+  };
+  /**
+   * Plico shrank what it sends to the model. The log keeps every original message. `tool-results`
+   * replaced older large tool results with a placeholder; `summary` replaced the oldest
+   * `threadMessages` thread messages with `summary`.
+   */
+  "context.compacted": {
+    kind: "tool-results" | "summary";
+    /** The tool calls whose results were cleared. */
+    toolCallIds?: string[];
+    /** How many thread messages, counted from the thread's start, the summary stands in for. */
+    threadMessages?: number;
+    summary?: string;
+    tokensBefore: number;
+    tokensAfter: number;
+    contextWindow: number;
+    /** The model that wrote the summary, and its usage. */
+    model?: { provider: string; name: string };
+    usage?: { inputTokens: number; outputTokens: number };
   };
   "model.attempt": { turn: number; attemptId: string };
   "model.delta": { turn: number; attemptId: string; text: string };

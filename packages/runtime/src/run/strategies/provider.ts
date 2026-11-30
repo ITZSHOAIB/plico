@@ -5,6 +5,10 @@ import {
   offeredArtifactTools,
   type Skill,
 } from "@plico-ai/core";
+import { createCompactor } from "../../compaction/compactor.js";
+import { requestCompacted } from "../../compaction/request.js";
+import type { Summarizer } from "../../compaction/summarize.js";
+import { resolveContextWindow } from "../../compaction/window.js";
 import { RunCancelled, type RunContext } from "../../engine/index.js";
 import { RuntimeDiagnosticError } from "../../errors.js";
 import type { InMemoryEventLog } from "../../events.js";
@@ -13,7 +17,6 @@ import { createArtifactModelTools } from "../../tools/artifact-model-tools.js";
 import { createSkillModelTool } from "../../tools/skill-model-tool.js";
 import type { DeclaredTool, EventStore, ModelProvider, ModelRequest } from "../../types/index.js";
 import type { AgentToolset } from "../agents/types.js";
-import { requestModel } from "../model-step.js";
 import { createStructuredOutput, type ProviderRunOutput } from "../structured-output.js";
 import { runToolStep } from "../tool-step.js";
 import { nameToolStep } from "../tracing.js";
@@ -34,6 +37,7 @@ export async function runProviderBackedRun(
   skills: Skill[] = [],
   outputSchema?: JsonSchema,
   toolset?: AgentToolset,
+  summarizer: Summarizer = { provider, model, window: resolveContextWindow(model).tokens },
 ): Promise<ProviderRunOutput> {
   const maxSteps = model?.maxSteps ?? 10;
   if (outputSchema !== undefined && tools.some((tool) => tool.name === "submit_result")) {
@@ -90,16 +94,35 @@ export async function runProviderBackedRun(
 
   let output: string | undefined;
   const recover = createToolRecovery(events, messages);
+  const compactor = createCompactor({
+    ctx,
+    events,
+    config,
+    model,
+    historyLength: history.length,
+    tools: providerTools,
+    summarizer,
+    threadEvents:
+      history.length > 0 && toolset ? await earlierThreadEvents(toolset, ctx.runId) : [],
+  });
 
   for (let turn = 0; turn < maxSteps; turn++) {
-    const modelRequest: ModelRequest = {
-      messages,
+    const modelRequest: Omit<ModelRequest, "messages"> = {
       maxSteps,
       tools: providerTools,
       ...(outputSchema !== undefined && nativeOutput ? { outputSchema } : {}),
     };
 
-    const modelResponse = await requestModel(ctx, provider, modelRequest, events, turn, model);
+    const modelResponse = await requestCompacted(
+      ctx,
+      provider,
+      compactor,
+      modelRequest,
+      messages,
+      events,
+      turn,
+      model,
+    );
 
     const action = await structured?.handle(modelResponse, messages, events, turn + 1 < maxSteps);
     if (action?.kind === "complete") return action.result;
@@ -232,6 +255,11 @@ export async function runProviderBackedRun(
     phase: "provider",
     message: `Maximum steps reached (${maxSteps}).`,
   });
+}
+
+/** Events of the thread's earlier runs, which hold the latest summary to start from. */
+async function earlierThreadEvents(toolset: AgentToolset, runId: string) {
+  return (await toolset.scope.history()).filter((event) => !event.runId.startsWith(runId));
 }
 
 /** Why the model may not call this artifact tool, or undefined when it may. */

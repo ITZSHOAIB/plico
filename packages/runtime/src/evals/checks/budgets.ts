@@ -1,12 +1,12 @@
 import type { RunResult } from "../../types/index.js";
 import type { CheckFinding, EvalCheck } from "./types.js";
 
-/** Tokens over every model response in the run. */
+/** Tokens over every model response and summary in the run. */
 function tokensUsed(run: RunResult): number {
   return run.events.reduce(
     (total, event) =>
-      event.type === "model.response"
-        ? total + event.payload.usage.inputTokens + event.payload.usage.outputTokens
+      event.type === "model.response" || event.type === "context.compacted"
+        ? total + (event.payload.usage?.inputTokens ?? 0) + (event.payload.usage?.outputTokens ?? 0)
         : total,
     0,
   );

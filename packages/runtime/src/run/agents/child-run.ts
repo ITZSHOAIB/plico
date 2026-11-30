@@ -93,14 +93,21 @@ export async function runChild(
   }
 }
 
-/** A run's own model usage plus what its children reported. Never summed across streams. */
+/**
+ * A run's own model usage, its summaries, plus what its children reported. Never summed across
+ * streams.
+ */
 export function runUsage(events: PlicoEvent[]): { inputTokens: number; outputTokens: number } {
   let inputTokens = 0;
   let outputTokens = 0;
   for (const event of events)
-    if (event.type === "model.response" || event.type === "agent.returned") {
-      inputTokens += event.payload.usage.inputTokens;
-      outputTokens += event.payload.usage.outputTokens;
+    if (
+      event.type === "model.response" ||
+      event.type === "agent.returned" ||
+      event.type === "context.compacted"
+    ) {
+      inputTokens += event.payload.usage?.inputTokens ?? 0;
+      outputTokens += event.payload.usage?.outputTokens ?? 0;
     }
   return { inputTokens, outputTokens };
 }

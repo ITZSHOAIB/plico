@@ -1,0 +1,54 @@
+name: Model windows
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    name: Refresh the models.dev snapshot
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      # The script uses only Node built-ins, so nothing is installed.
+      - name: Regenerate the snapshot
+        run: node packages/runtime/scripts/sync-model-windows.mjs
+
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: chore/model-windows
+        run: |
+          if git diff --quiet -- packages/runtime/src/compaction/model-windows.ts; then
+            echo 'The snapshot is already up to date.'
+            exit 0
+          fi
+          printf -- '---\n"@plico-ai/runtime": patch\n---\n\nRefresh the models.dev context window snapshot.\n' > .changeset/model-windows.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C "$BRANCH"
+          git add packages/runtime/src/compaction/model-windows.ts .changeset/model-windows.md
+          git commit -m 'chore(runtime): refresh model context windows'
+          git push --force origin "$BRANCH"
+          if [ -z "$(gh pr list --head "$BRANCH" --json number -q '.[].number')" ]; then
+            gh pr create --head "$BRANCH" --title 'chore(runtime): refresh model context windows' \
+              --body 'Weekly refresh of packages/runtime/src/compaction/model-windows.ts from https://models.dev.'
+          fi
+          # Pushes made with the built-in token start no workflows, so run CI on the new head.
+          gh workflow run ci.yml --ref "$BRANCH"

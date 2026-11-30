@@ -4,6 +4,7 @@ import { isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 import { build, type Plugin } from "esbuild";
 import { resolveAuthoringModule, SPECIFIER } from "./authoring.js";
+import { normalizeCompactionConfig, validateCompactionConfig } from "./config-compaction.js";
 import { normalizeEvalsConfig, validateEvalsConfig } from "./config-evals.js";
 import { normalizeMcpConfig, validateMcpConfig } from "./config-mcp.js";
 import { configLoadMessage, missingFileMessage, ProjectConfigError } from "./errors.js";
@@ -157,6 +158,8 @@ function normalizeProjectConfig(value: unknown, configPath: string): ProjectConf
     if (config.model.retries !== undefined) normalized.model.retries = config.model.retries;
     if (config.model.retryDelayMs !== undefined)
       normalized.model.retryDelayMs = config.model.retryDelayMs;
+    if (config.model.contextWindow !== undefined)
+      normalized.model.contextWindow = config.model.contextWindow;
   }
 
   if (config.input !== undefined) normalized.input = config.input;
@@ -174,6 +177,8 @@ function normalizeProjectConfig(value: unknown, configPath: string): ProjectConf
   }
 
   if (config.evals !== undefined) normalized.evals = normalizeEvalsConfig(config.evals);
+  if (config.compaction !== undefined)
+    normalized.compaction = normalizeCompactionConfig(config.compaction);
   if (config.mcpServers !== undefined)
     normalized.mcpServers = normalizeMcpConfig(config.mcpServers);
 
@@ -309,12 +314,14 @@ function validateProjectConfigShape(value: unknown): ValidationIssue[] {
       (Object.hasOwn(model, "retryDelayMs") &&
         (!Number.isSafeInteger(model.retryDelayMs) ||
           Number(model.retryDelayMs) < 0 ||
-          Number(model.retryDelayMs) > 60000))
+          Number(model.retryDelayMs) > 60000)) ||
+      (Object.hasOwn(model, "contextWindow") &&
+        (!Number.isSafeInteger(model.contextWindow) || Number(model.contextWindow) <= 0))
     ) {
       issues.push({
         path: relativePaths.configFile,
         message:
-          "Expected non-empty model.provider and model.name, string model.baseURL and model.apiKeyEnv (a variable name), positive model.maxSteps, retries between 0 and 10, and retryDelayMs between 0 and 60000",
+          "Expected non-empty model.provider and model.name, string model.baseURL and model.apiKeyEnv (a variable name), positive model.maxSteps, retries between 0 and 10, retryDelayMs between 0 and 60000, and a positive model.contextWindow",
         severity: "error",
       });
     }
@@ -350,6 +357,8 @@ function validateProjectConfigShape(value: unknown): ValidationIssue[] {
   }
   if (Object.hasOwn(value, "evals"))
     issues.push(...validateEvalsConfig(value.evals, relativePaths.configFile));
+  if (Object.hasOwn(value, "compaction"))
+    issues.push(...validateCompactionConfig(value.compaction, relativePaths.configFile));
   if (Object.hasOwn(value, "mcpServers"))
     issues.push(...validateMcpConfig(value.mcpServers, relativePaths.configFile));
   if (Object.hasOwn(value, "approvals")) {
