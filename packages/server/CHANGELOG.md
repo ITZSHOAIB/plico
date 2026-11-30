@@ -1,5 +1,16 @@
 # @plico-ai/server
 
+## 0.7.0
+
+### Patch Changes
+
+- Updated dependencies [f72d5e5]
+- Updated dependencies [981ccd4]
+- Updated dependencies [4d95e63]
+  - @plico-ai/contracts@0.7.0
+  - @plico-ai/core@0.7.0
+  - @plico-ai/runtime@0.7.0
+
 ## 0.6.3
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # create-plico
 
+## 0.7.0
+
+### Patch Changes
+
+- 4d95e63: Call delegated agents subagents instead of specialists. The `delegate_<id>` tool's task description and the scaffolded `AGENTS.md` now say "subagent". Files, config keys and the API are unchanged.
+- Updated dependencies [f72d5e5]
+  - @plico-ai/core@0.7.0
+
 ## 0.6.3
 
 ### Patch Changes

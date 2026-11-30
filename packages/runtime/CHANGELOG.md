@@ -1,5 +1,19 @@
 # @plico-ai/runtime
 
+## 0.7.0
+
+### Minor Changes
+
+- f72d5e5: Add context compaction. Before each model call Plico estimates the request, and at 85% of the model's context window it clears older large tool results, then summarizes older thread history. The log keeps every original message. A context-length error from the provider forces one compaction and retry. Configure it with `compaction` in `plico.config.ts`, and set `model.contextWindow` for a model the bundled models.dev catalog does not know. New `context.compacted` event, and `contextTokens` on `model.request`. Summary usage counts toward a run's token totals and eval token budgets. A second context-length rejection after compaction fails the run with phase `compaction`.
+
+### Patch Changes
+
+- 981ccd4: Scripted `artifact.write` steps now write like a tool's `ctx.artifacts.write`. In a thread they continue the thread's workspace and versions instead of starting over in each run, invalid paths and content over 1 MiB fail the run, and each snapshot counts every file in the workspace.
+- 4d95e63: Call delegated agents subagents instead of specialists. The `delegate_<id>` tool's task description and the scaffolded `AGENTS.md` now say "subagent". Files, config keys and the API are unchanged.
+- Updated dependencies [f72d5e5]
+  - @plico-ai/contracts@0.7.0
+  - @plico-ai/core@0.7.0
+
 ## 0.6.3
 
 ### Patch Changes
