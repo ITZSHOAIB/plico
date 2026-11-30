@@ -97,7 +97,7 @@ it("projects thread files, inherited run workspaces, versions, diffs, and export
   expect(threadResponse.status).toBe(200);
   expect(threadWorkspace).toMatchObject({
     threadId: thread.id,
-    workspaceId: `${first.runId}:workspace`,
+    workspaceId: `${thread.id}:workspace`,
     files: [{ path: "reports/status.txt", content: "Later", version: 3 }],
     versions: [
       { path: "reports/status.txt", version: 1, runId: first.runId },

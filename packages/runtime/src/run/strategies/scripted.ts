@@ -1,10 +1,11 @@
 import type { ProjectConfig } from "@plico-ai/contracts";
-import { RunCancelled, type RunContext } from "../../engine/index.js";
+import { ProjectChangedError, RunCancelled, type RunContext } from "../../engine/index.js";
 import { RuntimeDiagnosticError } from "../../errors.js";
 import type { InMemoryEventLog } from "../../events.js";
 import { approvalTimeoutMs, decideApproval } from "../../policy/approval.js";
 import type { DeclaredTool, DryRunScriptStep, EventStore } from "../../types/index.js";
 import type { AgentToolset } from "../agents/types.js";
+import { runArtifactWriteStep } from "../artifact-script-step.js";
 import { runToolStep } from "../tool-step.js";
 import { nameToolStep } from "../tracing.js";
 import { awaitApproval } from "./approval.js";
@@ -22,9 +23,6 @@ export async function runScriptedDryRun(
   const delegates = toolset?.delegates ?? [];
   const toolsByName = new Map([...tools, ...delegates].map((tool) => [tool.name, tool]));
   let output: string | undefined;
-  let workspaceId: string | undefined;
-  const artifactPaths = new Set<string>();
-  const artifactVersions = new Map<string, number>();
   let decidedAt = -1;
 
   for (const [index, step] of script.entries()) {
@@ -52,30 +50,22 @@ export async function runScriptedDryRun(
     }
 
     if (step.type === "artifact.write") {
-      if (workspaceId === undefined) {
-        workspaceId = `${ctx.runId}:workspace`;
-        await events.append("artifact.workspace.created", { workspaceId });
-      }
-
-      for (const file of step.files) {
-        artifactPaths.add(file.path);
-        const version = (artifactVersions.get(file.path) ?? 0) + 1;
-        artifactVersions.set(file.path, version);
-        await events.append("artifact.file.written", {
-          path: file.path,
-          content: file.content,
-          mimeType: file.mimeType ?? "text/plain",
-          version,
+      try {
+        output = await runArtifactWriteStep(
+          ctx,
+          events,
+          eventStore,
+          step.files,
+          index,
+          toolset?.scope,
+        );
+      } catch (error) {
+        if (error instanceof RunCancelled || error instanceof ProjectChangedError) throw error;
+        throw new RuntimeDiagnosticError({
+          phase: "tool.validation",
+          message: `script step ${index + 1} artifact.write: ${error instanceof Error ? error.message : String(error)}`,
         });
       }
-
-      const snapshotId = `${ctx.runId}:snapshot:${index}`;
-      await events.append("artifact.snapshot.created", {
-        snapshotId,
-        fileCount: artifactPaths.size,
-      });
-
-      output = `Artifact workspace ${workspaceId} created with ${step.files.length} files`;
       continue;
     }
 

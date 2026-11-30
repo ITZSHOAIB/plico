@@ -160,6 +160,7 @@
     "threadId": "string",
     "versions": [
       {
+        "agentId": "string",
         "contentHash": "string",
         "createdAt": "string",
         "mimeType": "string",
@@ -193,6 +194,7 @@
     "threadId": "string",
     "versions": [
       {
+        "agentId": "string",
         "contentHash": "string",
         "createdAt": "string",
         "mimeType": "string",
@@ -435,6 +437,7 @@
         "payload": {
           "agentId": "string",
           "content": "string",
+          "contentHash": "string",
           "fileCount": "number",
           "fingerprint": "string",
           "length": "number",
@@ -574,6 +577,7 @@
     ],
     "versions": [
       {
+        "agentId": "string",
         "contentHash": "string",
         "createdAt": "string",
         "mimeType": "string",
