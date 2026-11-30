@@ -3,6 +3,7 @@ import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { createSqliteEventStore, runProject } from "@plico-ai/runtime";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTestServer } from "./testing/test-server.js";
@@ -63,7 +64,25 @@ describe("artifact exports", () => {
 
   it("uses a non-empty attachment filename when the path has no final segment", async () => {
     const project = await startArtifactProject();
-    const response = await exportFile(project, "dir/");
+    // Runtime writes reject such a path; a legacy receipt from before the check can still hold one.
+    const run = await runProject(project.root, {
+      eventStore: project.eventStore,
+      script: [{ type: "artifact.write", files: [{ path: "known.txt", content: "content" }] }],
+    });
+    const written = run.events.find((event) => event.type === "artifact.file.written");
+    if (!written) throw new Error("Missing artifact write");
+    const database = new DatabaseSync(join(project.root, "state.sqlite"));
+    database
+      .prepare("UPDATE events SET payload_json = ? WHERE stream_id = ? AND sequence = ?")
+      .run(
+        JSON.stringify({ path: "dir/", content: "export me", mimeType: "text/html" }),
+        run.runId,
+        written.sequence,
+      );
+    database.close();
+    const url = new URL(`/v1/runs/${run.runId}/workspace/exports`, project.baseUrl);
+    url.searchParams.set("path", "dir/");
+    const response = await fetch(url);
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-disposition")).toBe(

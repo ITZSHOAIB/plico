@@ -101,10 +101,21 @@ export async function runToolStep(
 
   if (recorded.failure) throw new Error(recorded.failure.message);
   await events.append("tool.result", { toolName: tool.name, result: recorded.result });
-  if (recorded.createWorkspace) {
-    await events.append("artifact.workspace.created", { workspaceId: recorded.workspaceId });
-  }
-  for (const change of recorded.writes) {
+  await appendArtifactChanges(events, recorded);
+  return recorded.result;
+}
+
+/** Appends the events for staged artifact changes, after the workspace's creation when it is new. */
+export async function appendArtifactChanges(
+  events: InMemoryEventLog,
+  {
+    createWorkspace,
+    workspaceId,
+    writes,
+  }: Pick<RecordedToolStep, "createWorkspace" | "workspaceId" | "writes">,
+): Promise<void> {
+  if (createWorkspace) await events.append("artifact.workspace.created", { workspaceId });
+  for (const change of writes) {
     if ("deleted" in change) {
       const { path, version, agentId } = change;
       await events.append("artifact.file.deleted", {
@@ -114,10 +125,9 @@ export async function runToolStep(
       });
     } else await events.append("artifact.file.written", artifactWriteEventPayload(change));
   }
-  return recorded.result;
 }
 
-function runAgentId(events: InMemoryEventLog): string | undefined {
+export function runAgentId(events: InMemoryEventLog): string | undefined {
   const started = events.all().find((event) => event.type === "run.started");
   return started?.type === "run.started" ? started.payload.agentId : undefined;
 }

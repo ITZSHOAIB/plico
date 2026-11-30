@@ -223,7 +223,7 @@ or a tool would return, so a scripted case needs no model and runs tool code onl
 | `assistant.output` | `content`, the text the agent says. With an `output` schema, JSON text becomes `structuredOutput`. |
 | `tool.call` | `toolName`, `arguments` and `result`. |
 | `approval.decide` | `approved`. Right after a `tool.call` that needs approval. |
-| `artifact.write` | `files`, each with `path`, `content` and an optional `mimeType`. |
+| `artifact.write` | `files`, each with `path`, `content` and an optional `mimeType`. Written like a tool's [`ctx.artifacts.write`](/docs/artifacts): the same path rules and 1 MiB limit, and in a thread, the thread's workspace and versions. |
 | `agent.call` | `agentId` and `script`. A workflow case takes one per `agent()` call, in order. |
 
 A `tool.call` to `delegate_<id>` takes a nested `script` instead of a `result`: the steps the

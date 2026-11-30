@@ -185,9 +185,11 @@ describe("artifact version diffs", () => {
       script: [
         {
           type: "artifact.write",
-          files: [{ path: "image.png", content: "pixels", mimeType: "image/png" }],
+          files: [
+            { path: "image.png", content: "pixels", mimeType: "image/png" },
+            { path: "large.txt", content: "placeholder" },
+          ],
         },
-        { type: "artifact.write", files: [{ path: "large.txt", content: largeContent }] },
         {
           type: "artifact.write",
           files: [{ path: "record.json", content: '{"ok":true}', mimeType: "application/json" }],
@@ -199,6 +201,18 @@ describe("artifact version diffs", () => {
       ],
     });
 
+    // Runtime writes cap content at this size; a legacy receipt with inline content can exceed it.
+    const image = result.events.find((event) => event.type === "artifact.file.written");
+    if (!image) throw new Error("Missing artifact write");
+    const database = new DatabaseSync(project.databasePath);
+    database
+      .prepare("UPDATE events SET payload_json = ? WHERE stream_id = ? AND sequence = ?")
+      .run(
+        JSON.stringify({ path: "large.txt", content: largeContent, mimeType: "text/plain" }),
+        result.runId,
+        image.sequence + 1,
+      );
+    database.close();
     const nonText = await getJson(diffUrl(project.baseUrl, result.runId, "image.png", 1, 1));
     const oversized = await getJson(diffUrl(project.baseUrl, result.runId, "large.txt", 1, 1));
     const json = await getJson(diffUrl(project.baseUrl, result.runId, "record.json"));

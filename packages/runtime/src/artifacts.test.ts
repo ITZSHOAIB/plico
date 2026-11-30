@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildArtifactWorkspace,
   createSqliteEventStore,
+  createSqliteThreadStore,
   readArtifactSnapshot,
   readArtifactVersion,
   runProject,
@@ -155,6 +156,77 @@ describe("artifact workspace", () => {
       3,
     );
     database.close();
+  });
+
+  it("continues the thread workspace across scripted runs in one thread", async () => {
+    const root = await scaffold();
+    const eventStore = createSqliteEventStore({ databasePath: join(root, "events.sqlite") });
+    const threadStore = createSqliteThreadStore({ databasePath: join(root, "events.sqlite") });
+    const thread = await threadStore.createThread();
+    const turn = (content: string) =>
+      runProject(root, {
+        threadId: thread.id,
+        eventStore,
+        script: [{ type: "artifact.write", files: [{ path: "a.md", content }] }],
+      });
+
+    const first = await turn("one");
+    const second = await turn("two");
+
+    const written = [...first.events, ...second.events].filter(
+      (event) => event.type === "artifact.file.written",
+    );
+    expect(written.map((event) => event.payload.version)).toEqual([1, 2]);
+    expect(
+      second.events.filter((event) => event.type === "artifact.workspace.created"),
+    ).toHaveLength(0);
+    expect(second.output).toContain(`${thread.id}:workspace`);
+  });
+
+  it("counts every workspace file in a scripted snapshot of a thread", async () => {
+    const root = await scaffold();
+    const eventStore = createSqliteEventStore({ databasePath: join(root, "events.sqlite") });
+    const threadStore = createSqliteThreadStore({ databasePath: join(root, "events.sqlite") });
+    const thread = await threadStore.createThread();
+    const turn = (path: string) =>
+      runProject(root, {
+        threadId: thread.id,
+        eventStore,
+        script: [{ type: "artifact.write", files: [{ path, content: "body" }] }],
+      });
+
+    await turn("a.md");
+    const second = await turn("b.md");
+
+    const snapshot = second.events.find((event) => event.type === "artifact.snapshot.created");
+    expect(snapshot?.payload).toMatchObject({ fileCount: 2 });
+  });
+
+  it("rejects an invalid scripted artifact path", async () => {
+    const root = await scaffold();
+
+    const result = await runProject(root, {
+      script: [{ type: "artifact.write", files: [{ path: "../escape.md", content: "x" }] }],
+    });
+
+    expect(result.status).toBe("failed");
+    expect(result.events.some((event) => event.type === "artifact.file.written")).toBe(false);
+  });
+
+  it("rejects scripted artifact content over the write limit", async () => {
+    const root = await scaffold();
+
+    const result = await runProject(root, {
+      script: [
+        {
+          type: "artifact.write",
+          files: [{ path: "big.txt", content: "x".repeat(1024 * 1024 + 1) }],
+        },
+      ],
+    });
+
+    expect(result.status).toBe("failed");
+    expect(result.events.some((event) => event.type === "artifact.file.written")).toBe(false);
   });
 
   it("replays a legacy artifact event without hash or version fields from SQLite", async () => {
