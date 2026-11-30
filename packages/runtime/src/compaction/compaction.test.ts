@@ -65,18 +65,18 @@ describe("context compaction", () => {
     const run = await runProject(root, { message: "now", provider, history: threadHistory(6) });
 
     expect(run.status).toBe("completed");
-    expect(compacted(run.events)).toMatchObject([
-      {
-        kind: "summary",
-        threadMessages: 6,
-        summary: "SUMMARY",
-        contextWindow: 6000,
-        model: { provider: "openai", name: "unlisted-model" },
-        usage: { inputTokens: 50, outputTokens: 5 },
-      },
-    ]);
-    expect(provider.summaries[0]?.messages[1]?.content).toContain("h5 ");
-    expect(provider.summaries[0]?.messages[1]?.content).not.toContain("recent question");
+    // History over the summarizer's share of its window is summarized in parts.
+    expect(compacted(run.events).at(-1)).toMatchObject({
+      kind: "summary",
+      threadMessages: 6,
+      summary: "SUMMARY",
+      contextWindow: 6000,
+      model: { provider: "openai", name: "unlisted-model" },
+      usage: { inputTokens: 50, outputTokens: 5 },
+    });
+    const prompts = provider.summaries.map((request) => request.messages[1]?.content ?? "");
+    expect(prompts.at(-1)).toContain("h5 ");
+    expect(prompts.some((prompt) => prompt.includes("recent question"))).toBe(false);
     expect(provider.requests[0]?.messages.map((message) => message.content.slice(0, 20))).toEqual([
       "# Demo",
       "Summary of the earli",
@@ -86,7 +86,8 @@ describe("context compaction", () => {
     ]);
     // The summarizer's own request is not logged as a model turn, but its usage counts.
     expect(run.events.filter((event) => event.type === "model.request")).toHaveLength(1);
-    expect(runUsage(run.events)).toEqual({ inputTokens: 50, outputTokens: 6 });
+    const parts = provider.summaries.length;
+    expect(runUsage(run.events)).toEqual({ inputTokens: 50 * parts, outputTokens: 5 * parts + 1 });
   });
 
   it("starts a thread run from the latest summary an earlier run wrote", async () => {
@@ -123,7 +124,7 @@ describe("context compaction", () => {
     expect(prompt).toContain("Earlier summary:\nEARLIER");
     expect(prompt).toContain("h2 ");
     expect(prompt).not.toContain("h1 ");
-    expect(compacted(run.events)).toMatchObject([{ kind: "summary", threadMessages: 8 }]);
+    expect(compacted(run.events).at(-1)).toMatchObject({ kind: "summary", threadMessages: 8 });
   });
 
   it("leaves requests untouched when compaction is off", async () => {

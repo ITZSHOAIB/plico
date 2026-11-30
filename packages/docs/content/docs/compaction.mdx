@@ -21,7 +21,8 @@ Plico tries two stages, and stops as soon as the request fits.
    artifact path when the call had one, so the model can read the file again if it needs to.
 2. **Older thread history.** The thread's earlier messages are summarized by a model call. The
    most recent messages, up to 10% of the window, stay word for word. The summary goes to the model
-   as one user message in place of the messages it covers.
+   as one user message in place of the messages it covers. History too long for the summarizer's
+   own window is summarized in parts, each folded into the summary so far.
 
 The system prompt, the current user message and everything the run did after it are never
 summarized.
@@ -47,7 +48,7 @@ export default defineConfig({
 | --- | --- | --- | --- |
 | `compaction.enabled` | boolean | `true` | `false` sends every message as it is, as before. |
 | `compaction.threshold` | number between 0 and 1 | `0.85` | The share of the context window that starts compaction. |
-| `compaction.model` | `"provider:model"` | the agent's own model | The model that writes summaries. A host that cannot serve it falls back to the agent's model. |
+| `compaction.model` | `"provider:model"` | the agent's own model | The model that writes summaries. A host that cannot serve it falls back to the agent's model and the run records a `run.warning` with phase `compaction`. |
 | `model.contextWindow` | integer | Plico's catalog | The model's context window in tokens. |
 
 ## The context window

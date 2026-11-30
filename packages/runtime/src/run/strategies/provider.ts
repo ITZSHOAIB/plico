@@ -8,6 +8,7 @@ import {
 import { createCompactor } from "../../compaction/compactor.js";
 import { requestCompacted } from "../../compaction/request.js";
 import type { Summarizer } from "../../compaction/summarize.js";
+import { resolveContextWindow } from "../../compaction/window.js";
 import { RunCancelled, type RunContext } from "../../engine/index.js";
 import { RuntimeDiagnosticError } from "../../errors.js";
 import type { InMemoryEventLog } from "../../events.js";
@@ -36,7 +37,7 @@ export async function runProviderBackedRun(
   skills: Skill[] = [],
   outputSchema?: JsonSchema,
   toolset?: AgentToolset,
-  summarizer: Summarizer = { provider, model },
+  summarizer: Summarizer = { provider, model, window: resolveContextWindow(model).tokens },
 ): Promise<ProviderRunOutput> {
   const maxSteps = model?.maxSteps ?? 10;
   if (outputSchema !== undefined && tools.some((tool) => tool.name === "submit_result")) {

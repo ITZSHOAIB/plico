@@ -132,10 +132,63 @@ describe("context compaction recovery", () => {
       history: threadHistory(6),
     });
     expect(waiting.status).toBe("waiting");
+    const written = provider.summaries.length;
+    expect(written).toBeGreaterThan(0);
     await engine.signal("run-1", "approval:run-1:0:0", { approved: true });
     await until(async () => (await eventStore.getRun("run-1"))?.status === "completed");
 
-    expect(provider.summaries).toHaveLength(1);
-    expect(compacted(await eventStore.getEvents("run-1"))).toHaveLength(1);
+    expect(provider.summaries).toHaveLength(written);
+    expect(compacted(await eventStore.getEvents("run-1"))).toHaveLength(written);
+  });
+
+  it("summarizes in parts when the summary request is too long for the summarizer", async () => {
+    const root = await compactionProject(
+      'model: { provider: "openai", name: "unlisted-model", contextWindow: 6000 }, compaction: { model: "openai:small-summarizer" }',
+    );
+    const agent = fakeProvider(() => done());
+    // A summarizer that rejects any request over about 2000 estimated tokens.
+    const summarizer = fakeProvider(
+      () => done(),
+      (request) =>
+        JSON.stringify(request.messages).length / 4 > 2000
+          ? tooLong()
+          : [
+              { type: "text", text: `part ${summarizer.summaries.length}` },
+              { type: "finish", usage: { inputTokens: 10, outputTokens: 1 } },
+            ],
+    );
+
+    const run = await runProject(root, {
+      message: "now",
+      provider: agent,
+      providerForModel: (model) => (model.name === "small-summarizer" ? summarizer : undefined),
+      history: threadHistory(6),
+    });
+
+    expect(run.status).toBe("completed");
+    expect(agent.summaries).toEqual([]);
+    const summaries = compacted(run.events).filter((event) => event.kind === "summary");
+    expect(summaries.length).toBeGreaterThan(1);
+    expect(summaries.at(-1)).toMatchObject({
+      threadMessages: 6,
+      model: { provider: "openai", name: "small-summarizer" },
+    });
+    expect(summarizer.summaries.at(-1)?.messages[1]?.content).toContain("Earlier summary:");
+  });
+
+  it("warns when compaction.model cannot be served and the agent's model summarizes", async () => {
+    const root = await compactionProject(
+      'model: { provider: "openai", name: "unlisted-model", contextWindow: 6000 }, compaction: { model: "anthropic:claude-haiku-5-5" }',
+    );
+    const provider = fakeProvider(() => done());
+
+    const run = await runProject(root, { message: "now", provider, history: threadHistory(6) });
+
+    expect(run.status).toBe("completed");
+    expect(provider.summaries.length).toBeGreaterThan(0);
+    expect(run.events.find((event) => event.type === "run.warning")?.payload).toMatchObject({
+      phase: "compaction",
+      message: expect.stringContaining("anthropic:claude-haiku-5-5"),
+    });
   });
 });
