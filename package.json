@@ -13,6 +13,7 @@
     "test": "vitest run",
     "smoke:tarballs": "node scripts/smoke-tarballs.mjs",
     "test:watch": "vitest",
+    "models:sync": "node packages/runtime/scripts/sync-model-windows.mjs",
     "prepare": "husky",
     "changeset": "changeset",
     "version-packages": "changeset version",

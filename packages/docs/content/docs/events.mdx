@@ -35,7 +35,8 @@ version of the saved event, not of the HTTP API. The types are in `@plico-ai/con
 | `instructions.composed` | `agent.md` and the skills are combined. Records the exact text and optional `outputSchema` the run uses. |
 | `tools.discovered` | The project's tools are loaded, with their schemas and approval policy. |
 | `input.received` | The user message a model-backed run starts from. |
-| `model.request` | Plico sends messages and tool definitions to the model, with `outputSchema` when using native structured output. |
+| `model.request` | Plico sends messages and tool definitions to the model, with `outputSchema` when using native structured output and the estimated `contextTokens`. |
+| `context.compacted` | Plico cleared old tool results or summarized older thread history before a model call. See [Context compaction](/docs/compaction#events-and-replay). |
 | `model.attempt` | A model call starts. A retry is a new attempt. |
 | `model.delta` | A streamed piece of the reply. |
 | `model.response` | The model's full reply, with token usage and any tool calls. |

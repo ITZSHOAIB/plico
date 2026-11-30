@@ -178,6 +178,12 @@ export function resolveAgentModel(
   if (!agent) return project;
   const merged = { ...project, ...agent };
   if (typeof merged.provider !== "string" || typeof merged.name !== "string") return project;
+  // The project's context window describes the project's model, not a different one.
+  if (
+    agent.contextWindow === undefined &&
+    (merged.provider !== project?.provider || merged.name !== project?.name)
+  )
+    delete merged.contextWindow;
   return merged as NonNullable<ProjectConfig["model"]>;
 }
 

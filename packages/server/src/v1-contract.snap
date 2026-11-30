@@ -220,6 +220,7 @@
       {
         "id": "string",
         "payload": {
+          "contextTokens": "number",
           "maxSteps": "number",
           "messages": [
             {

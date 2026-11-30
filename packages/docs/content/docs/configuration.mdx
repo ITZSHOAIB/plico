@@ -43,6 +43,7 @@ The config can import local TypeScript modules and the project's installed packa
 | `model.maxSteps` | integer | `10` | Model turns per run. A run that reaches the limit fails with `Maximum steps reached`. |
 | `model.retries` | integer | `2` | Extra attempts for a model call that fails with a retryable error. See [Durable execution](/docs/durable-execution#retries). |
 | `model.retryDelayMs` | integer | `100` | Delay before the first retry. It doubles on each retry. |
+| `model.contextWindow` | integer | Plico's catalog, else `128000` | The model's context window in tokens. See [Context compaction](/docs/compaction#the-context-window). |
 
 Without `model`, a project runs only with `plico run --dry` and scripted evals.
 
@@ -87,6 +88,14 @@ See [Artifacts](/docs/artifacts#model-facing-tools).
 | --- | --- | --- | --- |
 | `threads.title` | `"keywords"` or `"model"` | `"keywords"` | How threads get their title. A `threads/title.ts` file takes priority. See [Threads](/docs/threads#model-written-and-custom-titles). |
 
+## compaction
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `compaction.enabled` | boolean | `true` | Shrink long requests before they reach the context window. |
+| `compaction.threshold` | number between 0 and 1 | `0.85` | The share of the window that starts compaction. |
+| `compaction.model` | `"provider:model"` | the agent's own model | The model that writes summaries. See [Context compaction](/docs/compaction). |
+
 ## evals
 
 | Key | Type | Default | Meaning |
@@ -121,7 +130,7 @@ file in `agents/` takes the same keys.
 | --- | --- | --- |
 | `input`, `output` | none | JSON Schema for typed input and structured output. They win over the config. |
 | `description` | none | When to use this agent. Required when another agent delegates to it. |
-| `model` | the project `model` | A partial override; it takes the same keys as the project `model`. |
+| `model` | the project `model` | A partial override; it takes the same keys as the project `model` except `contextWindow`. |
 | `tools` | every project tool | The tools this agent may call. `tools: []` gives it none. |
 | `skills` | every skill | The skills this agent may load. |
 | `agents` | none | The subagents this agent may delegate to. |
