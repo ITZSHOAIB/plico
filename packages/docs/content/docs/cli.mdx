@@ -58,7 +58,7 @@ array of steps:
 | `assistant.output` | `content`, the text the agent says. |
 | `tool.call` | `toolName`, `arguments`, and an optional `result`. `plico run --dry` runs the real handler. [Evals](/docs/evals) and scripted runs over HTTP use `result` instead and never run it. `"live": true` runs the handler there too. |
 | `approval.decide` | `approved`, `true` or `false`. Place it right after a `tool.call` that needs approval. |
-| `artifact.write` | `files`, each with `path`, `content` and an optional `mimeType`. |
+| `artifact.write` | `files`, each with `path`, `content` and an optional `mimeType`. Written like a tool's [`ctx.artifacts.write`](/docs/artifacts): the same path rules and 1 MiB limit, and in a thread, the thread's workspace and versions. |
 | `agent.call` | `agentId` and `script`, the steps that agent replays. A workflow takes one per `agent()` call, in order. |
 
 A `tool.call` to `delegate_<id>` takes a nested `script` too: the steps the subagent replays.
