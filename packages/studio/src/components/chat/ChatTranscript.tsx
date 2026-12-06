@@ -1,8 +1,10 @@
 import { MessageScroller } from "@shadcn/react/message-scroller";
 import { ArrowDown } from "lucide-react";
+import type { ThreadCompaction } from "../../compactions";
 import type { ThreadMessage } from "../../types";
 import { ChatEmpty } from "./ChatEmpty";
 import { AssistantMessage, UserMessage } from "./ChatMessages";
+import { CompactionDivider } from "./CompactionDivider";
 
 /** A run's reply keeps one identity from first token to saved message, so it never remounts. */
 function itemKey(message: { id: string; role: string; runId?: string | undefined }): string {
@@ -17,6 +19,7 @@ export function ChatTranscript({
   output,
   showLive,
   onInspect,
+  compactions = [],
 }: {
   messages: ThreadMessage[];
   loading: boolean;
@@ -25,10 +28,23 @@ export function ChatTranscript({
   output: string;
   showLive: boolean;
   onInspect: (id: string) => void;
+  /** Summaries that replaced the thread's earlier messages, from the thread's runs. */
+  compactions?: ThreadCompaction[];
 }) {
-  const items = messages.map((message) => {
+  const items = messages.flatMap((message, index) => {
     const key = itemKey(message);
-    return (
+    const compaction = compactions.find((item) => item.threadMessages === index);
+    return [
+      ...(compaction
+        ? [
+            <MessageScroller.Item
+              key={`summary-${compaction.threadMessages}`}
+              messageId={`summary-${compaction.threadMessages}`}
+            >
+              <CompactionDivider summary={compaction.summary} />
+            </MessageScroller.Item>,
+          ]
+        : []),
       <MessageScroller.Item key={key} messageId={key} scrollAnchor={message.role === "user"}>
         {message.role === "user" ? (
           <UserMessage content={message.content} runId={message.runId} onInspect={onInspect} />
@@ -41,8 +57,8 @@ export function ChatTranscript({
             onInspect={onInspect}
           />
         )}
-      </MessageScroller.Item>
-    );
+      </MessageScroller.Item>,
+    ];
   });
   if (showLive) {
     const key = itemKey({ id: `live-${runId}`, role: "assistant", runId });

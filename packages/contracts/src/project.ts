@@ -59,6 +59,16 @@ export interface ProjectConfig {
     /** The `provider:model` that writes summaries. Defaults to the agent's model. */
     model?: string;
   };
+  /**
+   * Budgets that stop a run cleanly, counted over the root run and every child run. No defaults.
+   * Time waiting for an approval does not count.
+   */
+  limits?: {
+    /** Input plus output tokens across model calls and summaries. */
+    maxTokens?: number;
+    /** Wall-clock milliseconds the run may spend working. */
+    maxDurationMs?: number;
+  };
   /** Shape of the input the agent accepts. `input` in `agent.md` overrides it. */
   input?: ToolInputSchema;
   /** Shape of the structured result the agent returns. `output` in `agent.md` overrides it. */
