@@ -1,6 +1,6 @@
 ---
 title: Context compaction
-description: Long threads and tool loops stay inside the model's context window. Plico clears old tool results first, then summarizes older thread history.
+description: Long threads and tool loops stay inside the model's context window. Plico clears old tool results first, then summarizes older thread history. Token and time budgets stop runs that run long.
 icon: Shrink
 ---
 
@@ -30,6 +30,11 @@ summarized.
 A later run in the same thread starts from the latest summary, so each run summarizes only the
 messages that came after it.
 
+The summarizer is told to copy artifact paths, run IDs and tool-call IDs exactly. Compaction only
+changes what the model is sent, so the original content stays in the artifact workspace and the
+event log. After a summary, the agent can call `read_file` with a path the summary kept and get the
+file back.
+
 ## Settings
 
 ```ts title="plico.config.ts"
@@ -58,6 +63,9 @@ Plico knows the window of more than 4,000 models from a snapshot of
 catalog does not know, such as a local or fine-tuned one; otherwise Plico assumes 128,000 tokens.
 An agent on a different model from the project uses that model's window, not the project's
 `contextWindow`.
+
+`plico readiness` reports where each model's window comes from under `compaction.window`, and warns
+when Plico has to assume 128,000 tokens. See [Readiness](/docs/readiness).
 
 The size estimate counts characters, at four per token, then adjusts by how far the provider's
 own token count differed on the run's previous request. `model.request` events record the estimate
@@ -90,3 +98,46 @@ The summary's token usage counts toward the run's totals and eval token budgets.
 a durable step, like a model call. A run that resumes after a crash or an
 approval reuses the recorded summary instead of asking for a new one. See
 [Durable execution](/docs/durable-execution).
+
+## In Studio
+
+The run timeline shows each `context.compacted` event as a row, such as
+`Summarized 6 earlier messages · 9000 → 1200 tokens` or `Cleared 2 tool results · …`. Expand the
+row to read the summary and the cleared call IDs.
+
+In Chat, an **Earlier messages summarized** divider marks where a summary took over from the
+thread's messages. Messages above it are what the summary replaced. Open the divider to read the
+summary the model was sent instead. See [Studio](/docs/studio#chat).
+
+## Budgets
+
+Compaction keeps a long run inside the window, but a run can still go on too long or use too many
+tokens. Set `limits` to stop it cleanly:
+
+```ts title="plico.config.ts"
+export default defineConfig({
+  schemaVersion: 1,
+  name: "Ops assistant",
+  model: { provider: "anthropic", name: "claude-sonnet-5-5" },
+  limits: { maxTokens: 500_000, maxDurationMs: 10 * 60 * 1000 },
+});
+```
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `limits.maxTokens` | positive integer | none | Input plus output tokens across model calls and summaries. |
+| `limits.maxDurationMs` | positive integer | none | Milliseconds the run may spend working. |
+
+Plico checks both before every model call. A run over a budget stops with `run.error` phase
+`budget`, such as "The run used 330 tokens, over limits.maxTokens (250).", then `run.failed`.
+Work already finished is kept, and a call in progress is not cut off.
+
+- **Subagents count toward the run that started them.** The budget covers the root run and every
+  child run. When a subagent passes it, the whole run stops; the supervisor does not carry on.
+- **Approval waits do not count.** Time from `run.waiting` to the `approval.decided` that ends it
+  is left out, so a run can wait a day for a person and still have its full time budget.
+- **Replay makes the same decision.** Budgets are measured from recorded events and their
+  timestamps, so a run that resumes after a crash or an approval stops at the same point.
+
+Spend limits in money wait until providers report cost reliably. Evals have their own
+`maxTokens` and `maxLatencyMs` checks per case; see [Evals](/docs/evals).

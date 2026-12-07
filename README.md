@@ -141,7 +141,7 @@ remote auth (OAuth) remains out of scope. See
 - [Project layout](https://plico.sohab.dev/docs/project-layout), [Tools](https://plico.sohab.dev/docs/tools), [Providers](https://plico.sohab.dev/docs/providers)
 - [Skills](https://plico.sohab.dev/docs/skills), [Structured output](https://plico.sohab.dev/docs/structured-output) and the [configuration reference](https://plico.sohab.dev/docs/configuration)
 - [Human-in-the-loop approvals](https://plico.sohab.dev/docs/approvals), [Evals and testing](https://plico.sohab.dev/docs/evals), [Event log](https://plico.sohab.dev/docs/events), [Upgrading](https://plico.sohab.dev/docs/upgrading), and [how Plico compares](https://plico.sohab.dev/docs/compare)
-- [Durable execution](https://plico.sohab.dev/docs/durable-execution), [Streaming](https://plico.sohab.dev/docs/streaming), [Cancel runs](https://plico.sohab.dev/docs/cancel) and [Readiness checks](https://plico.sohab.dev/docs/readiness)
+- [Durable execution](https://plico.sohab.dev/docs/durable-execution), [Context compaction and budgets](https://plico.sohab.dev/docs/compaction), [Streaming](https://plico.sohab.dev/docs/streaming), [Cancel runs](https://plico.sohab.dev/docs/cancel) and [Readiness checks](https://plico.sohab.dev/docs/readiness)
 - [Embed in a backend](https://plico.sohab.dev/docs/backend), [Scope and metadata](https://plico.sohab.dev/docs/access) and the [HTTP API](https://plico.sohab.dev/docs/http-api)
 - [Example: a refund agent](https://plico.sohab.dev/docs/refund-agent) and [`examples/internal-ops-agent`](examples/internal-ops-agent), complete projects
 - [Build with an AI coding agent](https://plico.sohab.dev/docs/agents): `llms.txt`, a scaffolded `AGENTS.md` and a Claude skill

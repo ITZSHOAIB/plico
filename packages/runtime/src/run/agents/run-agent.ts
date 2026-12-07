@@ -6,6 +6,7 @@ import type { RunContext } from "../../engine/index.js";
 import type { InMemoryEventLog } from "../../events.js";
 import { discoverRunTools } from "../../mcp/run-tools.js";
 import type { DeclaredTool, DryRunScriptStep, RunProjectOptions } from "../../types/index.js";
+import { checkBudget } from "../budget.js";
 import { pinInstructions } from "../pinned-instructions.js";
 import { recordTools } from "../record-tools.js";
 import { runDryStrategy } from "../strategies/dry.js";
@@ -81,6 +82,7 @@ export async function executeAgent(
         outputSchema,
         toolset,
         resolveSummarizer(project.config, model, provider, options.providerForModel),
+        () => checkBudget(project.config.limits, tree.rootRunId, tree.observed),
       )
     : runDryStrategy(
         traced,

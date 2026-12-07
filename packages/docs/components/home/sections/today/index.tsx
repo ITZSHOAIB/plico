@@ -17,19 +17,21 @@ const groups = [
       "Threads, and embedding in your own backend",
       "OpenTelemetry tracing",
       "Subagents and workflows",
+      "Context compaction and run budgets",
+      "Eval scorers",
     ],
   },
   {
     state: "dim",
     word: "NEXT",
     title: "Up next",
-    items: ["Context compaction", "Eval scorers"],
+    items: ["Agent memory", "AG-UI and a React kit"],
   },
   {
     state: "off",
     word: "PLANNED",
     title: "Planned",
-    items: ["Agent memory", "AG-UI and a React kit", "Postgres and multi-worker production"],
+    items: ["Postgres and multi-worker production"],
   },
 ] as const;
 

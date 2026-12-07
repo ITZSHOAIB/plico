@@ -3,6 +3,7 @@ import type { ReadinessDiagnostic, ReadinessOptions, ReadinessReport } from "../
 import { checkAgentProviders } from "./checks/agent-providers.js";
 import { checkArtifactAccess } from "./checks/artifact-access.js";
 import { checkArtifacts } from "./checks/artifacts.js";
+import { checkCompactionWindow } from "./checks/compaction-window.js";
 import { checkEnv } from "./checks/env.js";
 import { checkEvalJudge } from "./checks/eval-judge.js";
 import { checkEvals } from "./checks/evals.js";
@@ -36,6 +37,7 @@ export async function checkReadiness(
     ...checkProvider(projectCheck.project.config.model),
     ...(await checkAgentProviders(projectCheck.project)),
     ...(await checkRunOutput(projectCheck.project)),
+    ...(await checkCompactionWindow(projectCheck.project)),
     checkArtifactAccess(projectCheck.project.config),
     ...(await checkTools(projectCheck.project)),
     ...(await checkMcpServers(projectCheck.project)),

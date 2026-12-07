@@ -96,6 +96,18 @@ See [Artifacts](/docs/artifacts#model-facing-tools).
 | `compaction.threshold` | number between 0 and 1 | `0.85` | The share of the window that starts compaction. |
 | `compaction.model` | `"provider:model"` | the agent's own model | The model that writes summaries. See [Context compaction](/docs/compaction). |
 
+## limits
+
+Budgets for one run, counted over the root run and every child run. There are no defaults.
+
+| Key | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `limits.maxTokens` | positive integer | none | Input plus output tokens across model calls and summaries. |
+| `limits.maxDurationMs` | positive integer | none | Milliseconds the run may spend working. Approval waits do not count. |
+
+A run over a budget stops with `run.error` phase `budget`. See
+[Context compaction](/docs/compaction#budgets).
+
 ## evals
 
 | Key | Type | Default | Meaning |
