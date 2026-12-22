@@ -40,6 +40,10 @@ export function Start() {
             Agents: read <a href="/llms.txt">/llms.txt</a>, or send{" "}
             <code>Accept: text/markdown</code> to any docs page.
           </p>
+          <p className="ph-foot">
+            Built by <a href="https://sohab.dev">Sohab Sk</a>, who writes about it on{" "}
+            <a href="https://sohab.dev/blog">the blog</a>.
+          </p>
         </div>
         <Terminal />
       </div>
