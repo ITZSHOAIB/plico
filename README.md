@@ -145,6 +145,7 @@ remote auth (OAuth) remains out of scope. See
 - [Embed in a backend](https://plico.sohab.dev/docs/backend), [Scope and metadata](https://plico.sohab.dev/docs/access) and the [HTTP API](https://plico.sohab.dev/docs/http-api)
 - [Example: a refund agent](https://plico.sohab.dev/docs/refund-agent) and [`examples/internal-ops-agent`](examples/internal-ops-agent), complete projects
 - [Build with an AI coding agent](https://plico.sohab.dev/docs/agents): `llms.txt`, a scaffolded `AGENTS.md` and a Claude skill
+- From the author, [Sohab Sk](https://sohab.dev): [Your subagent is a tool call](https://sohab.dev/blog/your-subagent-is-a-tool-call) and [Eval-driven development, tried on a small model](https://sohab.dev/blog/eval-driven-development-tried-on-a-small-model)
 
 ## Contributing
 
