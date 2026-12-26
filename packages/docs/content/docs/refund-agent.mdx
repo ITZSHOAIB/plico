@@ -172,8 +172,10 @@ Add an `issue_refund` tool to this Plico project. A person must approve every re
 
 Read https://plico.sohab.dev/llms.mdx/docs/refund-agent/content.md first, and follow its tool and evals.
 
+- Skip the page's "Create the project" section. Don't delete or replace any existing files.
 - Set `approval: { required: true }` on the tool.
-- Add evals for the approved, denied and held cases.
+- If `agent.md` lists its `tools`, add `issue_refund` to that list.
+- Add evals for the approved, denied and held cases. If this project has no `lookup_order` tool, leave that step out of the approved eval.
 - Don't change the other tools, and don't remove an approval or weaken an eval to make a check pass.
 - Run `npx plico validate .` and `npx plico eval .` until both pass. No API key is needed.
 - Then remove the approval for a moment and check that the evals fail. Put it back and run them again.
