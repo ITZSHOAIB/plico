@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { evalFileRole, getProjectRelativePaths, parseEvalCase } from "@plico-ai/core";
+import { evalFileRole, getProjectRelativePaths, parseEvalCase, toEvalExpect } from "@plico-ai/core";
 import type { DryRunScriptStep, EvalCase } from "../types/index.js";
 
 const fixtureSuffix = ".script.json";
@@ -21,7 +21,7 @@ function toEvalCase(file: string, parsed: unknown): EvalCase {
   if (typeof fixture.workflow === "string") entry.workflow = fixture.workflow;
   if (fixture.input !== undefined) entry.input = fixture.input;
   if (fixture.expect !== undefined)
-    entry.expect = fixture.expect as NonNullable<EvalCase["expect"]>;
+    entry.expect = toEvalExpect(fixture.expect as Record<string, unknown>);
   return entry;
 }
 
