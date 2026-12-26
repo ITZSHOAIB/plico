@@ -1,0 +1,129 @@
+/* the way in: a real frame of the film with a play button on it */
+.pl-watch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 45px;
+  margin-top: 8px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.pl-watch span {
+  position: relative;
+  flex: none;
+  width: 80px;
+  border-radius: 9px;
+  overflow: hidden;
+}
+.pl-watch img {
+  width: 100%;
+  height: auto;
+  transition: scale 0.5s var(--spring);
+}
+.pl-watch i {
+  position: absolute;
+  inset: 0 9% 0 auto;
+  margin: auto 0;
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: #0a1613;
+  transition: scale 0.35s var(--spring);
+}
+.pl-watch svg {
+  width: 12px;
+  height: 12px;
+  margin-left: 2px;
+  fill: currentColor;
+}
+.pl-watch b {
+  font-weight: 620;
+}
+.pl-watch small {
+  font-size: inherit;
+  color: var(--soft);
+}
+.pl-watch:hover img {
+  scale: 1.07;
+}
+.pl-watch:hover i {
+  scale: 1.16;
+}
+@media (max-width: 374px) {
+  .pl-watch {
+    gap: 8px;
+    font-size: 15px;
+  }
+  .pl-watch span {
+    width: 72px;
+  }
+}
+@media (min-width: 900px) {
+  .pl-watch {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: 1fr 1fr;
+    justify-content: start;
+    gap: 0 18px;
+    margin-top: 28px;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  .pl-watch span {
+    grid-row: span 2;
+    width: 152px;
+    border-radius: 14px;
+  }
+  .pl-watch b {
+    align-self: end;
+  }
+  .pl-watch small {
+    align-self: start;
+  }
+  .pl-watch i {
+    width: 44px;
+    height: 44px;
+  }
+  .pl-watch svg {
+    width: 17px;
+    height: 17px;
+  }
+}
+@media (min-width: 900px) and (max-height: 840px) {
+  .pl-watch {
+    margin-top: 20px;
+  }
+  .pl-watch span {
+    width: 120px;
+  }
+}
+/* the film itself */
+.pl-film {
+  width: min(1100px, 100vw);
+  max-height: 100dvh;
+  margin: auto;
+  padding: 12px;
+  background: var(--win);
+  color: var(--win-ink);
+  border-radius: 22px;
+}
+.pl-film::backdrop {
+  background: #020605d9;
+}
+.pl-film form {
+  display: flex;
+  justify-content: flex-end;
+  padding-bottom: 12px;
+}
+.pl-film .pl-btn {
+  background: var(--win-line);
+}
+.pl-film video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+}

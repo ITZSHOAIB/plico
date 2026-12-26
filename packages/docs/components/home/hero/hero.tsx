@@ -4,6 +4,7 @@ import { type ReactNode, useState } from "react";
 import { CREATE } from "../lib/links";
 import { usePlay } from "../lib/use-play";
 import { Copy } from "../ui/copy";
+import { Film } from "../ui/film";
 import { Panel } from "../ui/panel";
 import { Sheet } from "../ui/sheet";
 import { Agent } from "./agent";
@@ -74,6 +75,7 @@ export function Hero() {
           </Copy>
           <Link href="/docs/quickstart">Quickstart</Link>
         </div>
+        <Film />
       </div>
       <Panel tone={tone} from={FROM[tone]} className="pl-sim">
         <p className="pl-state">

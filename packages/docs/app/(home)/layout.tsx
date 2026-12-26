@@ -11,6 +11,7 @@ import "@/components/home/styles/hero-short.css";
 import "@/components/home/styles/build.css";
 import "@/components/home/styles/trust.css";
 import "@/components/home/styles/inside.css";
+import "@/components/home/styles/film.css";
 import "@/components/home/styles/app.css";
 import "@/components/home/styles/closing.css";
 

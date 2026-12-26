@@ -19,31 +19,6 @@
   height: auto;
   border-radius: 14px;
 }
-.pl-film {
-  width: min(1100px, 100vw);
-  max-height: 100dvh;
-  margin: auto;
-  padding: 12px;
-  background: var(--win);
-  color: var(--win-ink);
-  border-radius: 22px;
-}
-.pl-film::backdrop {
-  background: #020605d9;
-}
-.pl-film form {
-  display: flex;
-  justify-content: flex-end;
-  padding-bottom: 12px;
-}
-.pl-film .pl-btn {
-  background: var(--win-line);
-}
-.pl-film video {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 12px;
-}
 /* one recorded run */
 .pl-recording {
   margin: 26px -8px 0;

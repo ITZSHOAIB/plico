@@ -1,5 +1,4 @@
 "use client";
-import { useRef } from "react";
 import { useTurns } from "../lib/use-turns";
 import { Panel } from "../ui/panel";
 
@@ -28,7 +27,6 @@ const VIEWS = [
 ];
 
 export function Studio() {
-  const film = useRef<HTMLDialogElement>(null);
   const { ref, at, pick, timer } = useTurns(VIEWS.length, 4200);
   return (
     <section ref={ref} className="pl-s pl-studio" aria-labelledby="studio">
@@ -38,9 +36,6 @@ export function Studio() {
           There is no dashboard to build. Run <code>plico serve --studio</code> and work with your
           agent in the browser, on your own machine, with no account.
         </p>
-        <button type="button" className="pl-btn" onClick={() => film.current?.showModal()}>
-          Watch the one-minute film
-        </button>
       </div>
       <fieldset className="pl-tabs" {...timer}>
         <legend className="sr-only">Studio views</legend>
@@ -72,22 +67,6 @@ export function Studio() {
           </figure>
         ))}
       </Panel>
-      <dialog
-        ref={film}
-        className="pl-film"
-        aria-label="Plico in one minute"
-        onClose={(e) => e.currentTarget.querySelector("video")?.pause()}
-      >
-        <form method="dialog">
-          <button type="submit" className="pl-btn">
-            Close
-          </button>
-        </form>
-        <video controls playsInline preload="none" poster="/media/plico-launch.jpg">
-          <source src="/media/plico-launch.mp4" type="video/mp4" />
-          <track kind="captions" src="/media/plico-launch.en.vtt" srcLang="en" label="English" />
-        </video>
-      </dialog>
     </section>
   );
 }

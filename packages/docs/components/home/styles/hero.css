@@ -78,12 +78,14 @@
   z-index: 1;
   box-shadow: 0 -8px 18px #0003;
 }
-@media (max-width: 374px) {
-  .pl-pile .pl-sheet:nth-child(3) {
-    height: 112px;
-  }
-}
+/* phones: the third file shows one line, so Approve fits on the first screen */
 @media (max-width: 899px) {
+  .pl-hero {
+    gap: 12px;
+  }
+  .pl-pile .pl-sheet:nth-child(3) {
+    height: 84px;
+  }
   .pl-hero .pl-more {
     display: none;
   }
