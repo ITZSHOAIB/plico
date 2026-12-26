@@ -19,6 +19,31 @@
   height: auto;
   border-radius: 14px;
 }
+/* the new picture fades in over the old one, which stays until it is covered */
+.pl-window > figure {
+  z-index: 1;
+  transition: none;
+}
+.pl-window > figure[data-off] {
+  z-index: 0;
+  opacity: 1;
+  translate: none;
+  transition: visibility 0s 0.35s;
+}
+.pl-window figcaption {
+  transition: opacity 0.25s 0.1s;
+}
+.pl-window img {
+  transition: opacity 0.3s var(--ease);
+}
+.pl-window [data-off] figcaption {
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.pl-window [data-off] img {
+  opacity: 0;
+  transition: opacity 0s 0.35s;
+}
 /* one recorded run */
 .pl-recording {
   margin: 26px -8px 0;
