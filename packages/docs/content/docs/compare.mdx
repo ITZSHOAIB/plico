@@ -27,20 +27,20 @@ otherwise build yourself:
 | --- | --- | --- |
 | [Vercel AI SDK](https://ai-sdk.dev) | A provider-agnostic toolkit for model calls, streaming and UI. | A library you call from code. Plico uses its provider packages and adds the project folder, run log and Studio on top. |
 | [Mastra](https://mastra.ai) | A TypeScript framework with agents, graph workflows, memory, MCP, evals and observability. | Mastra is broader today. Plico is narrower and file-first: the project is a folder, not a code-defined graph. |
-| [OpenAI Agents SDK](https://openai.github.io/openai-agents-js/) | A lightweight SDK for multi-agent workflows with handoffs, guardrails and tracing. | Built around code-defined multi-agent flows. Plico runs one agent per project, with files as the contract. |
+| [OpenAI Agents SDK](https://openai.github.io/openai-agents-js/) | A lightweight SDK for multi-agent workflows with handoffs, guardrails and tracing. | Built around code-defined multi-agent flows. A Plico project is one agent, with files as the contract. |
 | [LangGraph](https://docs.langchain.com/oss/javascript/langgraph/overview) | A low-level orchestration framework for stateful agents. | Lower level and more flexible. Plico is higher level and opinionated about layout. |
 | [eve](https://eve.dev) | Vercel's file-first agent framework, close to 1.0 when this was written. | The closest in spirit: an agent folder, tools, skills, durable sessions, approvals and evals. eve is further along. |
 
 ## What Plico does not do yet
 
-Plico's scope is deliberately small for `0.1`. These are not in the packages today:
+Plico's scope is deliberately small for a developer preview. These are not in the packages today:
 
 - **MCP OAuth.** stdio and Streamable HTTP servers work with explicit allowlists, approval policy, readiness checks and Studio inspection; interactive remote auth flows are not available yet.
 - **Agent memory.** The `memory/` folder is required in the layout, but the agent does not read or
   write it yet.
 - **Chat channels** such as Slack, and a React component kit. Studio is the UI, and it is a local
   development tool, not something to deploy over production data.
-- **Hosted infrastructure.** Plico runs where you run it. Persistence is SQLite on that machine.
+- **Hosted infrastructure.** Your agent runs where you run it. Persistence is SQLite on that machine.
 
 The remaining plan lives in the [GitHub milestones](https://github.com/ITZSHOAIB/plico/milestones).
 

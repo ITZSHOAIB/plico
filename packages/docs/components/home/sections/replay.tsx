@@ -1,5 +1,6 @@
 "use client";
 import { usePlay } from "../lib/use-play";
+import { Panel } from "../ui/panel";
 import { MOMENTS, PAUSE, placeOf, tell, WAVE } from "./recording";
 
 const BEATS = MOMENTS.map((moment) => ({
@@ -7,31 +8,44 @@ const BEATS = MOMENTS.map((moment) => ({
   hold: moment.type === "run.waiting" ? 2600 : 850,
 }));
 const loop = () => BEATS;
+const BARS = WAVE.split(",").map(Number);
+const QUIET = PAUSE.split(",").map(Number);
 const clock = (ms: number) => `${(ms / 1000).toFixed(2)} s`;
 
-/** One recorded refund, played back as a wave. The quiet part is the wait for a person */
+/** One recorded refund, played back as bars. The quiet part is the wait for a person */
 export function Replay() {
   const { ref, at, beat, last, paused, toggle, play } = usePlay(BEATS, loop);
   const said = tell(beat);
   return (
     <section ref={ref} className="pl-s pl-replay" aria-labelledby="replay">
       <div className="pl-text">
-        <h2 id="replay" data-light="text">
-          Go back to any moment.
-        </h2>
+        <h2 id="replay">Go back to any moment.</h2>
         <p>
-          Plico writes every step of a run to one log. This is a recorded refund. The quiet part is
-          the ten seconds it waited for a person.
+          There is no logging to add. Every step of a run is saved in one log. This is a recorded
+          refund. The quiet part is the ten seconds it waited for a person.
         </p>
       </div>
-      <div className="pl-wave">
-        <i
-          data-light="wave"
-          data-amps={WAVE}
-          data-rest={PAUSE}
-          data-fill={placeOf(at)}
-          aria-hidden="true"
-        />
+      <Panel
+        tone={beat.type === "run.waiting" ? "wait" : last ? "done" : "work"}
+        from=".pl-bars [data-now]"
+        className="pl-recording"
+      >
+        <p className="pl-told">{said}</p>
+        <div className="pl-bars" aria-hidden="true">
+          {BARS.map((loud, i) => {
+            const from = i / BARS.length;
+            const here = placeOf(at);
+            return (
+              <i
+                key={from}
+                style={{ height: `${loud * 100}%` }}
+                data-on={from <= here || undefined}
+                data-now={(from <= here && here < from + 1 / BARS.length) || undefined}
+                data-quiet={(from >= QUIET[0] && from < QUIET[1]) || undefined}
+              />
+            );
+          })}
+        </div>
         <input
           type="range"
           min={0}
@@ -41,9 +55,8 @@ export function Replay() {
           aria-valuetext={`${said} ${clock(beat.ms)}`}
           onChange={(e) => play(BEATS, Number(e.target.value), true)}
         />
-      </div>
-      <div className="pl-moment" data-wait={beat.type === "run.waiting" || undefined}>
-        <p className="pl-told">{said}</p>
+      </Panel>
+      <div className="pl-moment">
         <dl>
           <div>
             <dt>In the log</dt>

@@ -1,0 +1,48 @@
+/* short laptop screens: the stack tightens, so Approve is visible without scrolling */
+@media (min-width: 900px) and (max-height: 840px) {
+  .pl-pile .pl-more {
+    display: none;
+  }
+  .pl-sim {
+    padding-block: 16px 18px;
+  }
+  .pl-pile {
+    margin-top: 12px;
+  }
+  .pl-pile .pl-sheet {
+    padding-block: 14px;
+  }
+  .pl-pile .pl-sheet:nth-child(n) {
+    height: 102px;
+  }
+  .pl-pile .pl-sheet:nth-child(3) {
+    height: 96px;
+  }
+  .pl-pile .pl-agent {
+    padding-block: 18px;
+  }
+  .pl-pile .pl-face {
+    --size: 56px;
+  }
+  .pl-pile .pl-agent header b {
+    font-size: 28px;
+  }
+  .pl-pile .pl-thinks {
+    margin-top: 8px;
+    font-size: 17px;
+  }
+  .pl-pile .pl-chat {
+    min-height: 164px;
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+  .pl-pile .pl-big {
+    font-size: 30px;
+  }
+  .pl-pile :is(.pl-dots, .pl-gate, .pl-done) {
+    top: 66px;
+  }
+  .pl-hero h1 {
+    font-size: min(5.4vw, 74px);
+  }
+}

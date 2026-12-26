@@ -7,64 +7,64 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  /* Stone neutrals with a faint green-grey tint, so the verdigris accent belongs to the same family. */
-  --bg: #0b0d0d;
-  --surface: #111414;
-  --surface-raised: #181c1c;
-  --border: #262c2b;
-  --border-subtle: #1c2121;
-  --text: #e7ecea;
-  --muted: #a0aaa7;
-  --faint: #818b88;
-  /* Brand: verdigris, the patina of a durable record. One restrained accent for the mark, focus,
-     links and live activity. Success moves to a yellow-green so "running" and "completed" differ. */
-  --accent: #62bfa8;
-  --accent-strong: #8dd4c2;
-  --accent-contrast: #04140f;
-  --accent-soft: #10261f;
+  /* Near-black with a blue-green tint, the same family as the website. Change them together. */
+  --bg: #05080a;
+  --surface: #0a1013;
+  --surface-raised: #121a1e;
+  --border: #222d31;
+  --border-subtle: #182125;
+  --text: #e9f3f1;
+  --muted: #a3b3b1;
+  --faint: #82918f;
+  /* Brand: the light of the website's running agent. One restrained accent for focus, links and
+     live activity. Orange is a run that waits for a person. Success moves to a yellow-green so "running" and "completed" differ. */
+  --accent: #6eeacd;
+  --accent-strong: #a0f5e2;
+  --accent-contrast: #02130f;
+  --accent-soft: #0a2622;
   /* Primary actions use the inverted neutral: the highest-contrast element on the page. */
-  --primary: #e7ecea;
+  --primary: #e9f3f1;
   --primary-hover: #ffffff;
-  --primary-contrast: #0b0d0d;
+  --primary-contrast: #05080a;
   --success: #a3cf6e;
   --success-soft: #1a2412;
-  --danger: #e8737a;
-  --danger-soft: #2b1618;
-  --warning: #e0a95a;
-  --warning-soft: #281f12;
-  --code-key: #8dd4c2;
-  --code-string: #b9d3c9;
-  --code-bg: #0e1111;
+  --danger: #f27a90;
+  --danger-soft: #2c141b;
+  --warning: #ffad66;
+  --warning-soft: #2a1a0b;
+  --code-key: #93eeda;
+  --code-string: #bcd8d2;
+  --code-bg: #070c0f;
   --elevation-raised: 0 1px 0 rgb(255 255 255 / 0.035) inset, 0 12px 32px -12px rgb(0 0 0 / 0.7);
   --elevation-panel: 0 1px 0 rgb(255 255 255 / 0.025) inset;
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f7f9f8;
+  --bg: #f3f6f7;
   --surface: #ffffff;
-  --surface-raised: #eef2f1;
-  --border: #dbe2e0;
-  --border-subtle: #e8eeec;
-  --text: #141a19;
-  --muted: #4d5856;
-  --faint: #626d6a;
-  --accent: #0f6e5c;
-  --accent-strong: #0a5547;
+  --surface-raised: #e8eef0;
+  --border: #d2dde0;
+  --border-subtle: #e2e9eb;
+  --text: #071513;
+  --muted: #43534f;
+  --faint: #5a6966;
+  --accent: #00705a;
+  --accent-strong: #00574a;
   --accent-contrast: #ffffff;
-  --accent-soft: #e3f3ee;
-  --primary: #141a19;
+  --accent-soft: #d8eee8;
+  --primary: #071513;
   --primary-hover: #29312f;
-  --primary-contrast: #f7f9f8;
+  --primary-contrast: #f3f6f7;
   --success: #456f19;
   --success-soft: #eef5e4;
-  --danger: #b8323a;
-  --danger-soft: #fcefef;
-  --warning: #8a5a0e;
-  --warning-soft: #fcf3e3;
-  --code-key: #0a5547;
+  --danger: #b3263f;
+  --danger-soft: #fcecef;
+  --warning: #944600;
+  --warning-soft: #fdeedd;
+  --code-key: #00574a;
   --code-string: #2d4a42;
-  --code-bg: #f7f9f8;
+  --code-bg: #f3f6f7;
   --elevation-raised: 0 1px 2px rgb(20 26 25 / 0.05), 0 12px 32px -14px rgb(20 26 25 / 0.16);
   --elevation-panel: 0 1px 2px rgb(20 26 25 / 0.04);
 }

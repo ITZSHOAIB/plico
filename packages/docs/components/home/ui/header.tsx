@@ -3,24 +3,9 @@ import { useSearchContext } from "fumadocs-ui/contexts/search";
 import { useTheme } from "fumadocs-ui/provider/base";
 import { Moon, Search, Sun } from "lucide-react";
 import Link from "next/link";
-import { gitConfig } from "@/lib/shared";
+import { Logo } from "@/lib/logo";
+import { REPO } from "../lib/links";
 import { PauseAll } from "./pause";
-
-export const CREATE = "npm create plico@latest my-agent";
-export const REPO = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
-
-export function Mark() {
-  return (
-    <svg viewBox="0 0 104 104" aria-hidden="true" className="pl-logo">
-      <rect width="104" height="104" rx="24" fill="#0f6e5c" />
-      <path d="M67 11 93 37H73a6 6 0 0 1-6-6Z" fill="#62bfa8" />
-      <path
-        d="M31 76V30h19c11 0 18 6 18 15.500S61 61 50 61h-9v15Zm10-24h8c6 0 9-2.500 9-6.500S55 39 49 39h-8Z"
-        fill="#fff"
-      />
-    </svg>
-  );
-}
 
 export function Header() {
   const { setOpenSearch } = useSearchContext();
@@ -28,7 +13,7 @@ export function Header() {
   return (
     <header className="pl-header">
       <Link href="/" className="pl-brand">
-        <Mark />
+        <Logo className="pl-logo" />
         Plico
       </Link>
       <nav aria-label="Main">

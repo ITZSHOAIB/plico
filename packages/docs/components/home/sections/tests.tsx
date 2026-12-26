@@ -1,5 +1,7 @@
 "use client";
+import { Check, X } from "lucide-react";
 import { useTurns } from "../lib/use-turns";
+import { Panel } from "../ui/panel";
 
 /** What `plico eval` prints for this agent, with approval on and then off */
 const CASES = [
@@ -22,53 +24,37 @@ export function Tests() {
   return (
     <section ref={ref} className="pl-s pl-tests" aria-labelledby="tests">
       <div className="pl-text">
-        <h2 id="tests" data-light="text">
-          Know when you break it.
-        </h2>
+        <h2 id="tests">Its tests are files too.</h2>
         <p>
-          Someone turns approval off by mistake. Two small tests catch it before it ships. They need
-          no model and no API key, so they can run on every pull request.
+          Someone turns approval off by mistake. Two small tests in <code>evals/</code> catch it
+          before it ships. They need no model and no API key, so they can run on every pull request.
         </p>
+      </div>
+      <Panel tone={asks ? "done" : "fail"} from=".pl-switch" className="pl-lab">
         <button
           type="button"
           className="pl-switch"
           role="switch"
           aria-checked={asks}
+          aria-label="Approval required"
           onClick={() => pick(asks ? 1 : 0)}
         >
-          <i />
-          Ask me first
-        </button>
-      </div>
-      <div className="pl-lab">
-        <p className="pl-line" data-light="shell" data-hot={asks ? 0 : 1}>
           <code>
-            approval: {"{"} required: <b>{String(asks)}</b> {"}"}
+            approval: {"{"} required: <b key={String(asks)}>{String(asks)}</b> {"}"}
           </code>
-        </p>
-        <ul aria-live={live}>
-          {CASES.map(({ id, says, fail }, i) => (
+          <i />
+        </button>
+        <ul key={String(asks)} aria-live={live}>
+          {CASES.map(({ id, says, fail }) => (
             <li key={id}>
-              <i
-                key={String(asks)}
-                className="pl-wire"
-                data-light="beam"
-                data-curve=""
-                data-flip={i ? undefined : ""}
-                data-fill="1"
-                data-hot={asks ? 0 : 1}
-              />
-              <div className="pl-ring" data-light="ring" data-on="1" data-hot={asks ? 0 : 1}>
-                <p>
-                  <b data-fail={!asks || undefined}>{asks ? "Pass" : "Fail"}</b>
-                  <code>{id}</code>
-                </p>
-              </div>
+              {asks ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}
+              <b>{asks ? "Pass" : "Fail"}</b>
+              <code>{id}</code>
               <p>{asks ? says : fail}</p>
             </li>
           ))}
         </ul>
-      </div>
+      </Panel>
     </section>
   );
 }

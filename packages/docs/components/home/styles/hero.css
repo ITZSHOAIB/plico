@@ -1,232 +1,211 @@
-.pl-top {
-  padding: 8px 6px 0;
+.pl-hero {
+  display: grid;
+  gap: 18px;
 }
-.pl-top h1 {
-  font: 900 11.4vw / 0.93 var(--dot);
-  letter-spacing: -0.065em;
+.pl-hero h1 {
+  padding-top: 4px;
 }
-.pl-top h1 span {
-  display: block;
-  color: var(--hot-ink);
-}
-.pl-top p {
-  margin: 14px 0;
+.pl-hero h1 span {
   color: var(--soft);
-  text-wrap: pretty;
+}
+.pl-offer > p {
+  margin: 10px 0 14px;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--soft);
 }
 .pl-cta {
   display: flex;
-  gap: 8px;
+  align-items: center;
+  gap: 24px;
 }
-.pl-cta .pl-btn-main {
+.pl-cta .pl-btn {
   flex: 1;
+  padding: 0 14px;
   gap: 10px;
-  padding: 0 12px;
-  font-size: min(13.5px, 3.5vw);
 }
-.pl-cta .pl-btn:not(.pl-btn-main) {
+.pl-cta a {
   display: none;
-}
-.pl-top .pl-facts {
-  margin-bottom: 0;
-  font-size: 14px;
-  line-height: 1.35;
-}
-.pl-facts b {
-  color: var(--ink);
-  font-weight: 650;
+  padding: 12px 0;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--on);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
 .pl-sim {
-  text-align: center;
+  margin: 0 -8px;
+  padding: 12px 12px 14px;
 }
-/* files, then the running agent, then your answer: always one thing in the middle */
-.pl-stage {
-  --tall: clamp(216px, 100svh - 650px, 270px);
-  position: relative;
+.pl-pile {
   display: grid;
-  place-items: center;
-  height: var(--tall);
-  margin: 26px -14px 20px;
+  margin-top: 10px;
 }
-.pl-stage > * {
-  grid-area: 1 / 1;
+/* the files are tucked in behind the agent that they are */
+.pl-pile .pl-sheet {
+  height: 90px;
+  margin-bottom: -20px;
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -4px 12px #0002;
+  transition: translate 0.5s var(--spring);
+  animation: pl-drop 0.65s var(--spring) both;
 }
-.pl-signal {
-  width: 100%;
-  height: 78%;
+.pl-pile .pl-sheet:nth-child(2) {
+  animation-delay: 0.12s;
 }
-.pl-paper {
-  position: relative;
-  width: calc(100% - 52px);
-  height: calc(var(--tall) - 18px);
-  border-radius: 24px;
-  text-align: left;
+.pl-pile .pl-sheet:nth-child(3) {
+  height: 114px;
+  animation-delay: 0.24s;
 }
-.pl-sheet {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  background: var(--glass);
-  opacity: 0;
-  transform: scale(0.94);
-  transition:
-    opacity 0.45s,
-    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+.pl-pile .pl-sheet[data-lit] {
+  translate: 0 -9px;
+  box-shadow:
+    0 -4px 12px #0002,
+    inset 0 5px var(--ink);
 }
-.pl-sheet[data-open] {
-  opacity: 1;
-  transform: none;
+.pl-sim[data-tone="wait"] [data-file="2"][data-lit] {
+  box-shadow:
+    0 -4px 12px #0002,
+    inset 0 5px var(--wait);
 }
-/* the file is drawn into the line it becomes */
-.pl-paper[data-shut] .pl-sheet {
-  transform: scale(1.08, 0.02);
-}
-/* a line that is half scrolled away fades instead of being cut */
-.pl-sheet .pl-view {
-  mask: linear-gradient(transparent, #000 26px, #000 calc(100% - 20px), transparent);
-}
-.pl-sheet .pl-code {
-  padding: 20px 6px;
-}
-.pl-sheet:first-child .pl-code {
-  font-size: 14.5px;
-}
-.pl-ring {
-  display: grid;
-  place-content: center;
-  width: 188px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--glass);
-  text-align: center;
-}
-.pl-ring p {
-  margin: auto;
-  color: var(--soft);
-  font-size: 17px;
-  font-weight: 640;
-  line-height: 1.15;
-  text-wrap: balance;
-}
-.pl-stage .pl-burst {
-  width: calc(var(--tall) - 20px);
-  height: calc(var(--tall) - 20px);
-}
-.pl-stage .pl-ring {
-  width: calc(var(--tall) - 10px);
-  transition:
-    opacity 0.4s,
-    scale 0.7s cubic-bezier(0.2, 0.9, 0.2, 1.15);
-}
-.pl-stage .pl-ring[data-gate="none"] {
-  opacity: 0;
-  scale: 0.2;
-}
-.pl-stage .pl-ring p {
-  max-width: 7.5em;
-  color: var(--ink);
-  font-size: 24px;
-  letter-spacing: -0.025em;
-}
-.pl-stage .pl-ring[data-gate="yes"] p {
-  color: var(--on);
-}
-.pl-stage .pl-ring > div {
-  display: grid;
-  gap: 6px;
-  width: 156px;
-  margin: 12px auto 0;
-}
-.pl-told-hero {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: 6px;
-  min-height: 90px;
-}
-.pl-told-hero p {
-  font-size: clamp(23px, 3.1vw, 42px);
-  font-weight: 640;
-  letter-spacing: -0.03em;
-  line-height: 1.12;
-  text-wrap: balance;
-  animation: pl-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.pl-told-hero[data-hot] p {
-  color: var(--hot-ink);
-}
-.pl-told-hero code {
-  color: var(--soft);
-  font: 500 15px / 1.5 var(--font-mono);
-}
-.pl-foot {
-  display: flex;
-  justify-content: center;
-  gap: 6px;
-}
-@keyframes pl-rise {
+@keyframes pl-drop {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(-90px);
   }
 }
-@media (min-width: 700px) {
-  .pl-top {
-    text-align: center;
+.pl-pile .pl-agent {
+  z-index: 1;
+  box-shadow: 0 -8px 18px #0003;
+}
+/* phones: the third file shows one line, so Approve fits on the first screen */
+@media (max-width: 899px) {
+  .pl-hero {
+    gap: 12px;
   }
-  .pl-top h1 {
-    font-size: min(7vw, 92px, 11vh);
-    white-space: nowrap;
+  .pl-pile .pl-sheet:nth-child(3) {
+    height: 84px;
   }
-  .pl-top p {
-    max-width: 39em;
-    margin: 18px auto;
+  .pl-hero .pl-more {
+    display: none;
+  }
+  .pl-sim .pl-agent {
+    padding-block: 14px;
+  }
+}
+.pl-offer > p {
+  text-wrap: balance;
+}
+@media (min-width: 900px) {
+  .pl-hero {
+    grid-template-columns: 0.8fr 1fr;
+    gap: 50px;
+    align-items: center;
+    min-height: calc(100svh - 60px);
+    padding-bottom: 24px;
+  }
+  .plico-home h1 {
+    font-size: min(5.7vw, 86px);
+  }
+  .pl-hero h1 {
+    padding: 0;
+  }
+  .pl-hero h1 span {
+    display: block;
+  }
+  .pl-offer > p {
+    margin: 26px 0 30px;
+    font-size: 21px;
+    line-height: 1.45;
+  }
+  .pl-cta .pl-btn {
+    flex: none;
+    min-height: 56px;
+    padding: 0 20px;
+  }
+  .pl-cta a {
+    display: block;
+  }
+  .pl-sim {
+    align-self: stretch;
+    margin: 0 -20px 0 0;
+    padding: 26px 44px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .pl-pile {
+    margin-top: 18px;
+  }
+  .pl-pile .pl-sheet {
+    height: 134px;
+    margin-bottom: -26px;
+    border-radius: 26px 26px 0 0;
+  }
+  .pl-pile .pl-sheet:nth-child(2) {
+    height: 118px;
+  }
+  .pl-pile .pl-sheet:nth-child(3) {
+    height: 150px;
+  }
+  .pl-thinks {
+    margin-top: 14px;
     font-size: 19px;
-    text-wrap: balance;
   }
-  .pl-top .pl-facts {
-    max-width: none;
-    margin-bottom: 0;
+  .pl-chat {
+    min-height: 208px;
+    margin-top: 18px;
+    padding-top: 20px;
+  }
+  .pl-dots,
+  .pl-gate,
+  .pl-done {
+    top: 84px;
+  }
+  .pl-done svg {
+    width: 40px;
+    height: 40px;
+  }
+  .pl-gate .pl-btn {
+    min-height: 52px;
+    padding: 0 26px;
+    font-size: 18px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .pl-hero {
+    gap: 30px;
+  }
+  .pl-sim {
+    padding: 22px 24px;
+  }
+  .pl-sheet h3 small {
     font-size: 16px;
   }
   .pl-cta {
-    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px 24px;
   }
-  .pl-cta .pl-btn-main {
-    flex: none;
-    gap: 16px;
-    padding: 0 20px;
-    font-size: 16px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl-done svg {
+    stroke-dashoffset: 0;
   }
-  .pl-cta .pl-btn:not(.pl-btn-main) {
-    display: inline-flex;
+}
+@media (min-width: 900px) {
+  .pl-cta .pl-btn {
+    gap: 18px;
   }
-  .pl-stage {
-    --tall: clamp(230px, 100svh - 616px, 380px);
-    margin: 34px calc(50% - 50vw) 26px;
-  }
-  .pl-paper {
-    width: min(720px, 86%);
-  }
-  .pl-sheet .pl-code {
-    padding: 22px 14px;
-    font-size: 16px;
-  }
-  .pl-sheet:first-child .pl-code {
-    padding: 30px 26px;
-    font-size: 21px;
-  }
-  .pl-paper {
-    height: calc(var(--tall) - 34px);
-  }
-  .pl-stage .pl-ring {
-    width: min(var(--tall) - 10px, 320px);
-  }
-  .pl-stage .pl-ring p {
-    font-size: 27px;
-  }
-  .pl-told-hero {
-    min-height: 80px;
-  }
+}
+/* white sheets separate by shadow, dark ones by a lit edge */
+.dark .pl-pile .pl-sheet:not([data-lit]) {
+  box-shadow:
+    0 -4px 14px #0007,
+    inset 0 1.5px #3d4f49;
+}
+.dark .pl-sim .pl-pile .pl-sheet[data-lit] {
+  background: #202c28;
+}
+.dark .pl-pile .pl-agent {
+  box-shadow: 0 -8px 20px #0008;
 }

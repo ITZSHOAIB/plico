@@ -1,9 +1,9 @@
 <div align="center">
 
-<img src=".github/assets/banner.svg" alt="Plico: bring prompts and tools. Plico handles the harness." />
+<img src=".github/assets/banner.svg" alt="Plico: build AI agents. It's as simple as a few files." />
 
-**A TypeScript-first agent app kit.** Write instructions in Markdown and tools in TypeScript,
-and get an agent you can run, inspect, approve and replay.
+**A TypeScript library for building AI agents.** Write the instructions in Markdown and the tools in
+TypeScript, and add one config file. Approvals, saved history and tests are built in.
 
 [![npm](https://img.shields.io/npm/v/@plico-ai/cli?color=0f6e5c&label=npm)](https://www.npmjs.com/package/@plico-ai/cli)
 [![CI](https://img.shields.io/github/actions/workflow/status/ITZSHOAIB/plico/ci.yml?branch=main&color=0f6e5c)](https://github.com/ITZSHOAIB/plico/actions/workflows/ci.yml)
@@ -122,7 +122,7 @@ See [Multi-agent: subagents and workflows](https://plico.sohab.dev/docs/multi-ag
 
 ## Status
 
-Plico is a **developer preview (`0.1`)**. The HTTP API under `/v1` takes additive changes only; the TypeScript exports can change in any `0.x` minor release. It needs Node 22.18 or later. Follow the [milestones](https://github.com/ITZSHOAIB/plico/milestones) for what is planned.
+Plico is a **developer preview (`0.x`)**. The HTTP API under `/v1` takes additive changes only; the TypeScript exports can change in any `0.x` minor release. It needs Node 22.18 or later. Follow the [milestones](https://github.com/ITZSHOAIB/plico/milestones) for what is planned.
 
 MCP support ships for stdio and Streamable HTTP: `mcpServers` accepts typed
 configuration with explicit tool allowlists and environment variable references.

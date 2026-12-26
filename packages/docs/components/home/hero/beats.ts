@@ -1,107 +1,94 @@
 import type { Beat } from "../lib/use-play";
-import { lineOf } from "./files";
+import { type Choice, FILE_OF, type Setup, written } from "./setup";
 
-export type Gate = "none" | "ask" | "yes" | "no";
 export interface HeroBeat extends Beat {
-  /** the big sentence under the light */
-  say: string;
-  /** the real thing behind the sentence: a file, a call, a line of code */
-  note: string;
-  alert?: boolean;
-  /** the file on show. Without one, the agent is running */
-  file?: "agent" | "tool";
-  typing?: boolean;
-  line?: number;
-  /** how far the run has come along the wave, 0 to 1 */
-  at: number;
-  gate: Gate;
-  /** the button that is being pressed for the visitor */
-  press?: "approve" | "deny";
-  /** approval was turned off for this run */
-  free?: boolean;
+  setup: Setup;
+  /** how many files the agent has woken up with, 0 to 3 */
+  awake: number;
+  step: "idle" | "ask" | "think" | "wait" | "done";
+  /** the file that decides what happens now */
+  lit?: number;
+  /** a value that is being rewritten, letter by letter */
+  typing?: { choice: Choice; text: string };
+  /** the button is pressed for the visitor */
+  press?: boolean;
 }
 
-export const REQUEST = "Order A-1001 arrived broken. Please refund it.";
-const CALL = "issue_refund A-1001";
-const BASE = { at: 0, gate: "none" } as const;
+export const START: Setup = { job: 0, model: 0, asks: true };
 
-/** From the approval line, through a request, to the moment it stops. Without approval, to the end */
-export function runBeats(asks: boolean): HeroBeat[] {
-  const file = asks ? "asks" : "acts";
-  const line = lineOf(file, "approval:");
-  const start: HeroBeat[] = [
-    {
-      ...BASE,
-      file: "tool",
-      line,
-      alert: true,
-      say: asks ? "This line makes it ask you first." : "Now it does not have to ask.",
-      note: `approval: { required: ${asks} }`,
-      hold: 1800,
-    },
-    { ...BASE, at: 0.2, say: `“${REQUEST}”`, note: "A customer writes", hold: 1800 },
-    { ...BASE, at: 0.38, say: "It picks the tool you gave it.", note: CALL, hold: 900 },
-  ];
-  if (asks)
-    return [
-      ...start,
-      { at: 0.5, gate: "ask", alert: true, say: "It stops until you decide.", note: CALL },
-    ];
-  const end: HeroBeat[] = [
-    { ...BASE, at: 0.7, say: "Nothing stops it.", note: CALL, hold: 1500 },
-    { ...BASE, at: 1, say: "Refunded, and nobody checked.", note: "Order A-1001: refunded" },
-  ];
-  return [...start, ...end].map((beat) => ({ ...beat, free: true }));
-}
-
-export function decideBeats(approved: boolean): HeroBeat[] {
-  if (!approved) return [{ at: 0.5, gate: "no", say: "You said no, so it never ran.", note: CALL }];
+/** Someone asks, and the agent works until it is done or has to stop */
+export function talk(setup: Setup): HeroBeat[] {
+  const base = { setup, awake: 3 };
   return [
-    { at: 0.72, gate: "yes", say: "The tool runs.", note: CALL, hold: 1600 },
-    { at: 1, gate: "yes", say: "You said yes. It is refunded.", note: "Order A-1001: refunded" },
+    { ...base, step: "idle", hold: 350 },
+    { ...base, step: "ask", hold: 850 },
+    { ...base, step: "think", lit: 0, hold: 1000 },
+    setup.asks
+      ? { ...base, step: "wait", lit: 2, hold: 2200 }
+      : { ...base, step: "done", lit: 2, hold: 2600 },
   ];
 }
 
-/** Two files are written, and then they run */
-export function buildBeats(): HeroBeat[] {
-  const write = { ...BASE, typing: true } as const;
+export const approve = (setup: Setup): HeroBeat[] => [
+  { setup, awake: 3, step: "done", hold: 2600 },
+];
+
+/** The agent wakes up a file at a time, and then gets its first request */
+export const wake = (): HeroBeat[] => [
+  { setup: START, awake: 0, step: "idle", hold: 700 },
+  ...[1, 2, 3].map(
+    (awake): HeroBeat => ({ setup: START, awake, step: "idle", lit: awake - 1, hold: 800 }),
+  ),
+  ...talk(START),
+];
+
+/** One value is deleted and written again, and nothing else in the file changes */
+export function rewrite(setup: Setup, next: Partial<Setup>): HeroBeat[] {
+  const choice = Object.keys(next)[0] as Choice;
+  const to = { ...setup, ...next };
+  const old = written(setup, choice);
+  const fresh = written(to, choice);
+  const base = { awake: 3, step: "done", lit: FILE_OF[choice] } as const;
+  const type = (from: Setup, text: string, hold: number): HeroBeat => ({
+    ...base,
+    setup: from,
+    typing: { choice, text },
+    hold,
+  });
   return [
-    { ...write, file: "agent", say: "Write its job in Markdown.", note: "agent.md", hold: 3000 },
-    {
-      ...write,
-      file: "tool",
-      say: "Give it a tool in TypeScript.",
-      note: "tools/issue-refund.tool.ts",
-      hold: 3000,
-    },
-    { ...BASE, say: "Plico runs your files as an agent.", note: "plico run", hold: 1900 },
-    ...runBeats(true).slice(1),
+    type(setup, old, 500),
+    ...Array.from(old, (_, i) => type(setup, old.slice(0, old.length - i - 1), 28)),
+    ...Array.from(fresh, (_, i) => type(setup, fresh.slice(0, i + 1), 44)),
+    type(to, fresh, 700),
   ];
 }
 
-/** What the page plays by itself: a yes, how it is built, a no, then a run that asks nobody */
-export function showcase(round: number): HeroBeat[] {
-  const press = (button: "approve" | "deny"): HeroBeat[] => {
-    const yes = button === "approve";
-    const say = yes ? "Say yes, and it goes on." : "Say no, and it ends here.";
-    const asked = runBeats(true).slice(-1);
-    return [...asked.map((b) => ({ ...b, say, press: button, hold: 900 })), ...decideBeats(yes)];
+const CHANGES: Partial<Setup>[] = [
+  { asks: false },
+  { model: 1 },
+  { asks: true },
+  { job: 1 },
+  { model: 2 },
+  { job: 2 },
+  { model: 0 },
+  { job: 0 },
+];
+
+/** What the page plays by itself: a yes, then one edit after another and what it changes */
+const ROUNDS = (() => {
+  const rounds: HeroBeat[][] = [];
+  const yes = (setup: Setup) => {
+    const pressed: HeroBeat = { setup, awake: 3, step: "wait", lit: 2, press: true, hold: 420 };
+    rounds.push([pressed, ...approve(setup)]);
   };
-  const rounds = [
-    () => runBeats(true),
-    () => press("approve"),
-    buildBeats,
-    () => press("deny"),
-    () => runBeats(false),
-  ];
-  return rounds[round % rounds.length]();
-}
-
-const SLOTS = 32;
-
-/** The shape of the light: loud where the agent has been, a flat line where it has not */
-export const signal = (at: number) =>
-  Array.from({ length: SLOTS }, (_, i) => {
-    const been = (i + 0.5) / SLOTS <= at + 0.01;
-    return (been ? 0.34 + 0.62 * Math.abs(Math.sin(i * 1.9 + 0.6)) : 0.035).toFixed(2);
-  }).join(",");
+  let setup = START;
+  yes(setup);
+  for (const change of CHANGES) {
+    const edit = rewrite(setup, change);
+    setup = { ...setup, ...change };
+    rounds.push([...edit, ...talk(setup)]);
+    if (setup.asks) yes(setup);
+  }
+  return rounds;
+})();
+export const showcase = (round: number) => (round ? ROUNDS[(round - 1) % ROUNDS.length] : wake());

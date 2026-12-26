@@ -1,0 +1,177 @@
+.pl-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 11px;
+  background: var(--line);
+  font-weight: 620;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    scale 0.25s var(--spring),
+    background 0.2s,
+    color 0.2s;
+}
+.pl-btn:hover {
+  background: color-mix(in srgb, var(--on) 30%, var(--bg));
+}
+.pl-btn:active {
+  scale: 0.95;
+}
+.pl-btn code {
+  font-weight: 500;
+  font-size: 14.5px;
+}
+.pl-btn-main {
+  background: var(--ink);
+  color: var(--bg);
+}
+.pl-btn-main:hover {
+  background: color-mix(in srgb, var(--ink) 84%, var(--on));
+}
+.pl-btn-main[data-copied] {
+  background: var(--done);
+  color: #04211a;
+  animation: pl-pop 0.4s var(--spring);
+}
+.pl-btn-hot {
+  background: var(--wait);
+  color: #1a0600;
+}
+.pl-btn-hot:hover {
+  background: #ff7a48;
+}
+.pl-btn-hot:not(:disabled) {
+  animation: pl-call 1.6s 0.7s infinite;
+}
+.pl-btn[data-press] {
+  animation: pl-press 0.42s var(--ease);
+}
+@keyframes pl-call {
+  0% {
+    box-shadow: 0 0 0 0 #ff5a1fb0;
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 16px #ff5a1f00;
+  }
+}
+@keyframes pl-press {
+  55% {
+    scale: 0.86;
+  }
+}
+@keyframes pl-pop {
+  0% {
+    scale: 0.92;
+  }
+  60% {
+    scale: 1.05;
+  }
+}
+@keyframes pl-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.45em;
+  }
+}
+/* choices: the picked one fills up while its turn lasts */
+.plico-home fieldset [aria-pressed] {
+  position: relative;
+  cursor: pointer;
+}
+[data-auto] [aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--on);
+  transform-origin: left;
+  animation: pl-turn var(--turn) linear both;
+}
+[data-auto="held"] [aria-pressed="true"]::after {
+  animation-play-state: paused;
+}
+@keyframes pl-turn {
+  from {
+    transform: scaleX(0);
+  }
+}
+.pl-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 26px;
+  margin: 26px 0 14px;
+}
+.pl-tabs button {
+  min-height: 48px;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--soft);
+  transition: color 0.2s;
+}
+.pl-tabs button:hover,
+.pl-tabs [aria-pressed="true"] {
+  color: var(--ink);
+}
+.pl-tabs:not([data-auto]) [aria-pressed="true"] {
+  box-shadow: inset 0 -4px var(--on);
+}
+/* the colour panel */
+.pl-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 26px;
+  color: #fff;
+  transition: color 0.4s;
+}
+.pl-panel[data-tone="wait"] {
+  color: #1a0600;
+}
+.pl-panel[data-tone="done"] {
+  color: #04211a;
+}
+.pl-waves,
+.pl-waves i {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.plico-home .pl-panel > :focus-visible,
+.plico-home .pl-panel fieldset :focus-visible {
+  outline-color: currentColor;
+}
+.pl-state {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.pl-state span {
+  animation: pl-rise 0.35s var(--ease);
+}
+@media (min-width: 900px) {
+  .pl-panel {
+    border-radius: 36px;
+  }
+  .pl-state {
+    font-size: 20px;
+  }
+  .pl-tabs {
+    margin: 40px 0 20px;
+    gap: 4px 40px;
+  }
+  .pl-tabs button {
+    font-size: 28px;
+    min-height: 58px;
+  }
+}

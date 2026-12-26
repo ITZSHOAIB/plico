@@ -1,157 +1,128 @@
 "use client";
 import Link from "next/link";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
+import { CREATE } from "../lib/links";
 import { usePlay } from "../lib/use-play";
-import { CodeView } from "../ui/code-view";
 import { Copy } from "../ui/copy";
-import { CREATE } from "../ui/header";
-import { decideBeats, type Gate, type HeroBeat, runBeats, showcase, signal } from "./beats";
+import { Film } from "../ui/film";
+import { Panel } from "../ui/panel";
+import { Sheet } from "../ui/sheet";
+import { Agent } from "./agent";
+import { approve, type HeroBeat, showcase, talk, wake } from "./beats";
+import { type Choice, FILE_OF, JOBS, turn, written } from "./setup";
 
-const GATE: Record<Gate, string> = {
-  none: "",
-  ask: "Refund order A-1001?",
-  yes: "You approved it",
-  no: "You denied it",
+const TONE = { idle: "work", ask: "work", think: "work", wait: "wait", done: "done" } as const;
+const STATE = { work: "Working", wait: "Waiting for you", done: "Done" };
+const FROM = { work: ".pl-asked", wait: "[data-file='2']", done: ".pl-gate button" };
+const HINT: Record<Choice, string> = {
+  job: "Change its job",
+  model: "Change its model",
+  asks: "Turn approval on or off",
 };
 
-/** One line of a file, and what it does: the agent runs until it needs you */
-export function Hero({ code }: { code: Record<"agent" | "asks" | "acts", ReactNode> }) {
-  const [first] = useState(() => runBeats(true));
-  const { ref, beat, last, paused, toggle, play, mine, live, take } = usePlay(first, showcase);
-  const approve = useRef<HTMLButtonElement>(null);
-  const again = useRef<HTMLButtonElement>(null);
-  const { gate, file, typing, line, at, alert, say, note, press } = beat;
-  const asks = !beat.free;
-  const waiting = gate === "ask";
+/** Three files, and the agent they are. Change a word in a file and the agent changes */
+export function Hero() {
+  const [first] = useState<HeroBeat[]>(wake);
+  const { ref, beat, play, mine, live, take } = usePlay(first, showcase);
+  const [looking, look] = useState<number>();
+  const { setup, step, typing } = beat;
+  const tone = TONE[step];
+  const lit = looking ?? beat.lit;
+  const job = JOBS[setup.job];
 
-  // once the visitor has taken part, the keyboard follows the play
-  useEffect(() => {
-    if (mine && last) (waiting ? approve : again).current?.focus({ preventScroll: true });
-  }, [mine, last, waiting]);
-
-  const paper = (id: "agent" | "tool", name: string, shown: ReactNode) => (
-    <div className="pl-sheet" data-open={file === id || undefined} inert={file !== id}>
-      <CodeView
-        name={name}
-        line={file === id ? line : undefined}
-        hot
-        typing={file === id && typing}
-        paused={paused}
+  const value = (choice: Choice) => {
+    const text = typing?.choice === choice ? typing.text : written(setup, choice);
+    return (
+      <button
+        type="button"
+        className="pl-value"
+        data-typing={typing?.choice === choice || undefined}
+        aria-label={`${HINT[choice]}. Now ${written(setup, choice)}`}
+        onPointerEnter={take}
+        onFocus={take}
+        onClick={() => play(talk(turn(setup, choice)))}
       >
-        {shown}
-      </CodeView>
-    </div>
+        {text || "\u200b"}
+      </button>
+    );
+  };
+  const sheet = (i: number, name: string, what: string, body: ReactNode) => (
+    <Sheet
+      name={name}
+      what={what}
+      file={i}
+      lit={lit === i}
+      onPointerEnter={() => look(i)}
+      onPointerLeave={() => look(undefined)}
+    >
+      <pre>{body}</pre>
+    </Sheet>
   );
 
   return (
-    <>
-      <div className="pl-top">
-        <h1 data-light="text">
-          Build an agent from files. <span>It asks before it acts.</span>
+    <section ref={ref} className="pl-hero">
+      <div className="pl-offer">
+        <h1>
+          Build AI agents. <span>It’s as simple as a few files.</span>
         </h1>
         <p>
-          Plico is a TypeScript framework for AI agents. Mark any tool as needing approval, and the
-          agent stops there until you say yes.
+          Plico is a TypeScript library. You write a few files, and they are your agent.{" "}
+          <span className="pl-more">Approvals, saved history and tests are built in.</span>
         </p>
         <div className="pl-cta">
           <Copy text={CREATE} className="pl-btn pl-btn-main">
             <code>{CREATE}</code>
           </Copy>
-          <Link href="/docs/quickstart" className="pl-btn">
-            Quickstart
-          </Link>
+          <Link href="/docs/quickstart">Quickstart</Link>
         </div>
-        <p className="pl-facts">
-          <b>Developer preview, 0.x on npm.</b> Works with Anthropic, OpenAI, Google and any
-          OpenAI-compatible model.
-        </p>
+        <Film />
       </div>
-      <section ref={ref} className="pl-sim" aria-label="A Plico agent handling a refund">
-        <div className="pl-stage">
-          <i
-            className="pl-signal"
-            data-light="wave"
-            data-slow=""
-            data-amps={signal(at)}
-            data-on={file ? 0.55 : 1}
-            data-hot={waiting ? 1 : 0}
-            data-fill={at || -0.3}
-          />
-          <i className="pl-burst" data-light="burst" data-fill={gate === "yes" ? 1 : 0} />
-          <div
-            className="pl-paper"
-            data-shut={!file || undefined}
-            data-light="shell"
-            data-on={file ? 1 : 0}
-            data-fast={typing && !paused ? 0.6 : 0}
-          >
-            {paper("agent", "agent.md", code.agent)}
-            {paper("tool", "issue-refund.tool.ts", asks ? code.asks : code.acts)}
-          </div>
-          <div
-            className="pl-ring"
-            data-gate={gate}
-            data-orbit="1"
-            data-light="ring"
-            data-on={gate === "none" ? 0 : 1}
-            data-hot={gate === "yes" ? 0 : 1}
-            data-fast={waiting ? 1 : 0}
-          >
-            <p>{GATE[gate]}</p>
-            {waiting && (
-              <div>
-                <button
-                  ref={approve}
-                  type="button"
-                  className="pl-btn pl-btn-hot"
-                  onPointerEnter={take}
-                  onFocus={take}
-                  data-press={press === "approve" || undefined}
-                  onClick={() => play(decideBeats(true))}
-                >
-                  Approve
-                </button>
-                <button
-                  type="button"
-                  className="pl-btn"
-                  onPointerEnter={take}
-                  onFocus={take}
-                  data-press={press === "deny" || undefined}
-                  onClick={() => play(decideBeats(false))}
-                >
-                  Deny
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-        <div className="pl-told-hero" aria-live={live} data-hot={alert || undefined}>
-          <p key={say}>{say}</p>
-          <code>{note}</code>
-        </div>
-        <div className="pl-foot">
-          <button
-            type="button"
-            className="pl-switch"
-            role="switch"
-            aria-checked={asks}
-            onClick={() => play(runBeats(!asks))}
-          >
-            <i />
-            Ask me first
-          </button>
-          {!waiting && (
-            <button
-              ref={again}
-              type="button"
-              className="pl-quiet"
-              onClick={last ? () => play(runBeats(asks)) : toggle}
-            >
-              {last ? "Run it again" : paused ? "Play" : "Pause"}
-            </button>
+      <Panel tone={tone} from={FROM[tone]} className="pl-sim">
+        <p className="pl-state">
+          <span>Your files</span>
+          <span>{STATE[tone]}</span>
+        </p>
+        <div className="pl-pile">
+          {sheet(
+            0,
+            "agent.md",
+            "What it does",
+            <>
+              # {value("job")}
+              <span className="pl-more">
+                {"\n"}
+                {job.you}
+              </span>
+            </>,
           )}
+          {sheet(
+            FILE_OF.model,
+            "plico.config.ts",
+            "Which model it uses",
+            <>
+              model: {"{"} name: {value("model")} {"}"}
+            </>,
+          )}
+          {sheet(
+            FILE_OF.asks,
+            `${job.tool.replace("_", "-")}.tool.ts`,
+            "What it can do",
+            <>
+              approval: {"{"} required: {value("asks")} {"}"}
+              {"\n"}name: "{job.tool}"
+            </>,
+          )}
+          <Agent
+            beat={beat}
+            lit={lit}
+            mine={mine}
+            live={live}
+            onLook={look}
+            onTake={take}
+            onApprove={() => play(approve(setup))}
+          />
         </div>
-      </section>
-    </>
+      </Panel>
+    </section>
   );
 }

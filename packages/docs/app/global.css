@@ -3,7 +3,7 @@
 @import "fumadocs-ui/css/preset.css";
 
 /*
- * Plico brand: verdigris on stone neutrals with a faint green-grey tint. These are the same
+ * Plico brand: a blue-green accent on near-black, or on cool white. These are the same
  * values as Studio (packages/studio/src/theme/tokens.css); change them together.
  */
 /*
@@ -32,59 +32,59 @@
   --font-mono:
     "Geist Mono Variable", "Geist Mono Fallback", ui-monospace, SFMono-Regular, Consolas, monospace;
 
-  --plico-accent: #0f6e5c;
-  --plico-accent-strong: #0a5547;
-  --plico-accent-soft: #e3f3ee;
-  --plico-accent-line: color-mix(in srgb, #0f6e5c 32%, transparent);
+  --plico-accent: #00705a;
+  --plico-accent-strong: #00574a;
+  --plico-accent-soft: #d8eee8;
+  --plico-accent-line: color-mix(in srgb, #00705a 32%, transparent);
 
-  --color-fd-background: #f7f9f8;
-  --color-fd-foreground: #141a19;
-  --color-fd-muted: #eef2f1;
-  --color-fd-muted-foreground: #4d5856;
+  --color-fd-background: #f3f6f7;
+  --color-fd-foreground: #071513;
+  --color-fd-muted: #e8eef0;
+  --color-fd-muted-foreground: #43534f;
   --color-fd-popover: #ffffff;
-  --color-fd-popover-foreground: #141a19;
+  --color-fd-popover-foreground: #071513;
   --color-fd-card: #ffffff;
-  --color-fd-card-foreground: #141a19;
-  --color-fd-border: #dbe2e0;
-  --color-fd-primary: #0f6e5c;
+  --color-fd-card-foreground: #071513;
+  --color-fd-border: #d2dde0;
+  --color-fd-primary: #00705a;
   --color-fd-primary-foreground: #ffffff;
-  --color-fd-secondary: #e3f3ee;
-  --color-fd-secondary-foreground: #0a5547;
-  --color-fd-accent: #e3f3ee;
-  --color-fd-accent-foreground: #0a5547;
-  --color-fd-ring: #0f6e5c;
-  --color-fd-info: #0f6e5c;
+  --color-fd-secondary: #d8eee8;
+  --color-fd-secondary-foreground: #00574a;
+  --color-fd-accent: #d8eee8;
+  --color-fd-accent-foreground: #00574a;
+  --color-fd-ring: #00705a;
+  --color-fd-info: #00705a;
   --color-fd-success: #456f19;
-  --color-fd-warning: #8a5a0e;
-  --color-fd-error: #b8323a;
+  --color-fd-warning: #944600;
+  --color-fd-error: #b3263f;
 }
 
 .dark {
-  --plico-accent: #62bfa8;
-  --plico-accent-strong: #8dd4c2;
-  --plico-accent-soft: #10261f;
-  --plico-accent-line: color-mix(in srgb, #62bfa8 36%, transparent);
+  --plico-accent: #6eeacd;
+  --plico-accent-strong: #a0f5e2;
+  --plico-accent-soft: #0a2622;
+  --plico-accent-line: color-mix(in srgb, #6eeacd 36%, transparent);
 
-  --color-fd-background: #0b0d0d;
-  --color-fd-foreground: #e7ecea;
-  --color-fd-muted: #181c1c;
-  --color-fd-muted-foreground: #a0aaa7;
-  --color-fd-popover: #111414;
-  --color-fd-popover-foreground: #e7ecea;
-  --color-fd-card: #111414;
-  --color-fd-card-foreground: #e7ecea;
-  --color-fd-border: #262c2b;
-  --color-fd-primary: #62bfa8;
-  --color-fd-primary-foreground: #04140f;
-  --color-fd-secondary: #10261f;
-  --color-fd-secondary-foreground: #8dd4c2;
-  --color-fd-accent: #10261f;
-  --color-fd-accent-foreground: #8dd4c2;
-  --color-fd-ring: #62bfa8;
-  --color-fd-info: #62bfa8;
+  --color-fd-background: #05080a;
+  --color-fd-foreground: #e9f3f1;
+  --color-fd-muted: #121a1e;
+  --color-fd-muted-foreground: #a3b3b1;
+  --color-fd-popover: #0a1013;
+  --color-fd-popover-foreground: #e9f3f1;
+  --color-fd-card: #0a1013;
+  --color-fd-card-foreground: #e9f3f1;
+  --color-fd-border: #222d31;
+  --color-fd-primary: #6eeacd;
+  --color-fd-primary-foreground: #02130f;
+  --color-fd-secondary: #0a2622;
+  --color-fd-secondary-foreground: #a0f5e2;
+  --color-fd-accent: #0a2622;
+  --color-fd-accent-foreground: #a0f5e2;
+  --color-fd-ring: #6eeacd;
+  --color-fd-info: #6eeacd;
   --color-fd-success: #a3cf6e;
-  --color-fd-warning: #e0a95a;
-  --color-fd-error: #e8737a;
+  --color-fd-warning: #ffad66;
+  --color-fd-error: #f27a90;
 }
 
 html {

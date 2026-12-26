@@ -1,5 +1,7 @@
 "use client";
 import { type Beat, usePlay } from "../lib/use-play";
+import { Face } from "../ui/face";
+import { Panel, type Tone } from "../ui/panel";
 
 interface Night extends Beat {
   up: boolean;
@@ -22,34 +24,41 @@ const MORNING: Night[] = [
 const ASKED = NIGHT.slice(-1).map((n) => ({ ...n, press: true, hold: 800 }));
 const rounds = (round: number) => (round % 2 ? [...ASKED, ...MORNING] : NIGHT);
 
-/** The outer ring is the server. The inner one is on disk, so it outlives the server */
+const DAYS = ["Friday", "Saturday", "Sunday", "Monday"];
+
+/** The panel is the server. When it goes dark, the question is still on disk */
 export function Wait() {
   const { ref, beat, last, play, live, take } = usePlay<Night>(NIGHT, rounds);
   const { up, when, say, done, press } = beat;
+  const tone: Tone = done ? "done" : up ? "wait" : "off";
   return (
     <section ref={ref} className="pl-s pl-wait" aria-labelledby="wait">
       <div className="pl-text">
-        <h2 id="wait" data-light="text">
-          It can wait all weekend.
-        </h2>
+        <h2 id="wait">It can wait all weekend.</h2>
         <p>
-          A run that waits for you holds no process. Its steps are saved in SQLite, so you can
-          restart, deploy or go home.
+          You write no code for this. A run that waits for you holds no process, and its steps are
+          saved in SQLite, so you can restart, deploy or go home.
+        </p>
+      </div>
+      <Panel tone={tone} from={done ? ".pl-ticket button" : ".pl-state"} className="pl-night">
+        <p className="pl-state">
+          <span>Your server</span>
+          <span>{up ? "Running" : "Off"}</span>
         </p>
         <div className="pl-day" aria-live={live}>
-          <b>{when}</b>
-          <p>{say}</p>
+          <p key={when}>{when}</p>
+          <ol aria-hidden="true">
+            {DAYS.map((day) => (
+              <li key={day} data-now={day === when || undefined} />
+            ))}
+          </ol>
+          <p key={say}>{say}</p>
         </div>
-      </div>
-      <div className="pl-server" data-light="ring" data-on={up ? 1 : 0} data-fast={up ? 0.5 : 0}>
-        <h3>
-          Your server <span data-up={up || undefined}>{up ? "is running" : "is off"}</span>
-        </h3>
-        <i className="pl-burst" data-light="burst" data-fill={done ? 1 : 0} />
-        <div className="pl-ring" data-light="ring" data-on="1" data-hot={done ? 0 : 1}>
+        <div className="pl-agent pl-ticket">
+          <Face mood={done ? "done" : up ? "wait" : "asleep"} />
           <p>
-            Refund A-1001
-            <b data-done={done || undefined}>{done ? "completed" : "waiting"}</b>
+            <small>{done ? "Completed" : "Saved on disk, waiting"}</small>
+            <b>Refund order A-1001{done ? "" : "?"}</b>
           </p>
           <button
             type="button"
@@ -63,7 +72,7 @@ export function Wait() {
             {done ? "Play it again" : "Approve"}
           </button>
         </div>
-      </div>
+      </Panel>
     </section>
   );
 }

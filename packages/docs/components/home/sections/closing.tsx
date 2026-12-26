@@ -1,8 +1,11 @@
 "use client";
 import Link from "next/link";
+import { useState } from "react";
+import { CREATE } from "../lib/links";
 import { useTurns } from "../lib/use-turns";
 import { Copy } from "../ui/copy";
-import { CREATE } from "../ui/header";
+import { Face } from "../ui/face";
+import { Panel } from "../ui/panel";
 
 const PROMPT =
   "Build a support agent with Plico (https://plico.sohab.dev/llms.txt). It needs a lookup_order tool and an issue_refund tool that waits for human approval. Add evals for the approved, denied and held cases. Run plico validate and plico eval until they pass. No API key is needed.";
@@ -14,10 +17,8 @@ export function CodingAgent() {
   const { ref, at } = useTurns(STEPS.length, 2300);
   return (
     <section ref={ref} className="pl-s pl-prompt" aria-labelledby="prompt">
-      <h2 id="prompt" data-light="text">
-        Or ask your coding agent to build it.
-      </h2>
-      <div data-light="shell" data-fast="0.4">
+      <h2 id="prompt">Or let your coding agent write the files.</h2>
+      <div className="pl-agent">
         <blockquote>
           {STEPS.map((step, i) => (
             <span key={step} data-now={i === at || undefined}>
@@ -36,21 +37,22 @@ export function CodingAgent() {
   );
 }
 
+/** Copying the command is the last thing to do here, so the page is pleased when you do */
 export function Start() {
-  const { ref, at } = useTurns(2, 2100);
+  const [copied, setCopied] = useState(false);
   return (
-    <section ref={ref} className="pl-s pl-start" aria-labelledby="start">
-      <div data-light="ring" data-on="1">
-        <i className="pl-burst" data-light="burst" data-fill={at} />
-        <h2 id="start" data-light="text">
-          Your turn.
-        </h2>
-        <p>Your first run needs no API key, only Node 22.18 or later.</p>
-        <Copy text={CREATE} className="pl-btn pl-btn-main">
+    <section className="pl-s pl-start" aria-labelledby="start">
+      <Panel tone={copied ? "done" : "work"} from=".pl-btn">
+        <Face mood={copied ? "done" : "calm"} />
+        <h2 id="start">Your turn.</h2>
+        <p>
+          One command creates the files. Your first run needs no API key, only Node 22.18 or later.
+        </p>
+        <Copy text={CREATE} className="pl-btn pl-btn-main" onCopy={() => setCopied(true)}>
           <code>{CREATE}</code>
         </Copy>
         <Link href="/docs/quickstart">Read the quickstart</Link>
-      </div>
+      </Panel>
     </section>
   );
 }

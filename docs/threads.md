@@ -43,8 +43,8 @@ closes. Readiness reports a thread and run store mismatch before a run is starte
 const plico = await createPlico({ projectRoot, databasePath });
 
 app.use("/plico", requireLogin, plico.node({
-  scope: (req) => ({ userId: req.headers.get("x-user-id") ?? "" }),
-  context: (req) => ({ actor: req.headers.get("x-user-id") ?? "" }),
+  scope: (req) => ({ userId: readSession(req).userId }),
+  context: (req) => ({ actor: readSession(req).userId }),
 }));
 ```
 

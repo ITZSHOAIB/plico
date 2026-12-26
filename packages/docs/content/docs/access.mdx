@@ -15,10 +15,18 @@ decides what they hold and enforces access; Plico applies them.
 
 ```ts
 app.use("/plico", requireLogin, plico.node({
-  scope: (request) => ({ userId: request.headers.get("x-user-id") ?? "" }),
-  context: (request) => ({ actor: request.headers.get("x-user-id") ?? "" }),
+  scope: (request) => ({ userId: readSession(request).userId }),
+  context: (request) => ({ actor: readSession(request).userId }),
 }));
 ```
+
+`readSession` stands for your own code: it checks the session cookie or token and throws when nobody
+is logged in, which refuses the request with a `500` if your login check did not already.
+
+<Callout type="warn">
+  Take the user from a session you have verified. Never use an id the client sends, such as a plain
+  `x-user-id` header: anyone can change it and read another user's runs.
+</Callout>
 
 - Plico stamps the scope on new threads and runs as their `metadata`.
 - Every read and action on a thread or run the scope does not match answers `404`. That covers

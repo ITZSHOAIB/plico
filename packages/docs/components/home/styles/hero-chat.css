@@ -1,0 +1,112 @@
+.pl-thinks {
+  width: fit-content;
+  margin-top: 10px;
+  color: var(--win-soft);
+  opacity: 0;
+  translate: -8px 0;
+  transition:
+    opacity 0.35s,
+    translate 0.5s var(--ease);
+}
+.pl-thinks[data-in] {
+  opacity: 1;
+  translate: 0 0;
+}
+.pl-thinks b {
+  display: inline-block;
+  color: var(--win-ink);
+  font-weight: 620;
+  animation: pl-rise 0.35s var(--ease);
+}
+.pl-chat {
+  position: relative;
+  min-height: 172px;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--win-line);
+}
+.pl-chat > * {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 14px;
+  transition:
+    opacity 0.25s,
+    translate 0.55s var(--spring),
+    scale 0.55s var(--spring),
+    visibility 0.3s;
+}
+.pl-chat .pl-asked {
+  scale: 0.7;
+  transform-origin: 100% 100%;
+}
+.pl-agent:not([data-step="idle"]) .pl-asked,
+[data-step="think"] .pl-dots,
+[data-step="wait"] .pl-gate,
+[data-step="done"] .pl-done {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  scale: 1;
+  /* shown at once, so the keyboard can move to it */
+  transition:
+    opacity 0.25s,
+    translate 0.55s var(--spring),
+    scale 0.55s var(--spring),
+    visibility 0s;
+}
+.pl-dots,
+.pl-gate,
+.pl-done {
+  position: absolute;
+  left: 0;
+  top: 70px;
+}
+.pl-gate .pl-btn {
+  margin-top: 12px;
+}
+.pl-dots {
+  display: flex;
+  gap: 6px;
+  padding: 12px 0;
+}
+.pl-dots i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--win-soft);
+  animation: pl-hop 1s infinite;
+}
+.pl-dots i:nth-child(2) {
+  animation-delay: 0.13s;
+}
+.pl-dots i:nth-child(3) {
+  animation-delay: 0.26s;
+}
+@keyframes pl-hop {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+  }
+  30% {
+    translate: 0 -7px;
+  }
+}
+.pl-done {
+  display: flex;
+  gap: 9px;
+  padding-top: 8px;
+}
+.pl-done svg {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  stroke-width: 2.8;
+  color: #54cbb0;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 0.45s 0.12s;
+}
+[data-step="done"] .pl-done svg {
+  stroke-dashoffset: 0;
+}

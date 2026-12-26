@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { REPO } from "../ui/header";
+import { REPO } from "../lib/links";
 
 /** Checked against the npm release and the GitHub milestones. Update it with each release */
 const GROUPS: { title: string; state: "on" | "next" | "later"; items: [string, string?][] }[] = [
@@ -34,9 +34,7 @@ export function Status() {
   return (
     <section className="pl-s pl-status" aria-labelledby="status">
       <div className="pl-text">
-        <h2 id="status" data-light="text">
-          Where Plico is today.
-        </h2>
+        <h2 id="status">Where Plico is today.</h2>
         <p>
           Plico is a developer preview, 0.x on npm, so its TypeScript API can still change. Runs are
           stored in SQLite on one machine. <a href={`${REPO}/milestones`}>Follow the milestones</a>
