@@ -1,36 +1,39 @@
 version: 2
+# One monthly PR covers npm and Actions. Its branch is dependabot/monthly-<digest>, which
+# dependency-changeset.yml matches on, so rename the group in both places.
+multi-ecosystem-groups:
+  monthly:
+    schedule:
+      interval: monthly
 updates:
   - package-ecosystem: github-actions
     directory: /
-    schedule:
-      interval: weekly
-    groups:
-      actions:
-        patterns: ["*"]
+    patterns: ["*"]
+    multi-ecosystem-group: monthly
+    # Upgrade majors on purpose, one at a time.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /
-    schedule:
-      interval: weekly
+    patterns: ["*"]
+    multi-ecosystem-group: monthly
     # Let new releases settle before proposing them. Security updates are not delayed.
     cooldown:
       default-days: 3
     ignore:
+      # Upgrade majors on purpose, one at a time, so a breaking one cannot block the monthly PR.
+      # This does not hold back security updates.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
       # OTel SDK 2.x peers on @opentelemetry/api <1.10. A newer API minor in the runtime than the
       # host registers makes the global API reject it, so Plico spans fall back to a no-op tracer.
+      # Stay on the SDK 2.x line too: 3.x requires API 1.10, which hosts on the 2.x SDK cannot
+      # register. Move them together when that changes.
       - dependency-name: "@opentelemetry/api"
         update-types: ["version-update:semver-minor"]
-      # Stay on the OTel SDK 2.x line: 3.x requires @opentelemetry/api 1.10, which hosts on the
-      # 2.x SDK cannot register. Move together with the API when that changes.
-      - dependency-name: "@opentelemetry/context-async-hooks"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "@opentelemetry/sdk-trace-base"
-        update-types: ["version-update:semver-major"]
+    # Security updates open as soon as an alert has a fix, in their own PR.
     groups:
       security:
         applies-to: security-updates
         patterns: ["*"]
-      # One weekly PR, majors included, so a single merge and approval covers every update.
-      weekly:
-        applies-to: version-updates
-        patterns: ["*"]
-        update-types: [major, minor, patch]
