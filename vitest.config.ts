@@ -16,5 +16,9 @@ export default defineConfig({
   test: {
     include: ["packages/**/*.test.{ts,tsx}", "examples/**/*.test.ts", "scripts/**/*.test.mjs"],
     environment: "node",
+    setupFiles: [resolve(rootDir, "vitest.setup.ts")],
+    // Integration tests can exceed the 5s default on a busy machine. Keep this above the
+    // vi.waitFor default in vitest.setup.ts so a failed wait reports its own assertion.
+    testTimeout: 15_000,
   },
 });
