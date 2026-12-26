@@ -23,6 +23,38 @@ permissions:
   contents: read
 
 jobs:
+  # Without this, a release whose main CI fails is skipped and nothing looks wrong.
+  blocked:
+    name: Report a release blocked by main CI
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion != 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Fail if the commit is a merged release PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          CI_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          candidates=$(gh api "repos/$REPO/commits/$SHA/pulls" --paginate --jq \
+            '.[] | select(.merged_at != null and .base.ref == "main" and .head.ref == "changeset-release/main" and .head.repo.full_name == .base.repo.full_name) | .merge_commit_sha')
+          if ! printf '%s\n' "$candidates" | grep -Fxq "$SHA"; then
+            echo 'Main CI did not pass, but this commit is not a release.'
+            exit 0
+          fi
+          echo "### Release not published: main CI did not pass at $SHA" >> "$GITHUB_STEP_SUMMARY"
+          echo "Re-run the failed jobs in [the CI run]($CI_URL). Release starts again once it passes." >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::Release not published because main CI did not pass. Re-run the failed jobs in $CI_URL"
+          exit 1
+
   context:
     name: Check main CI and release intent
     if: >-
