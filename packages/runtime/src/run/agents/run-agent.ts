@@ -82,7 +82,7 @@ export async function executeAgent(
         outputSchema,
         toolset,
         resolveSummarizer(project.config, model, provider, options.providerForModel),
-        () => checkBudget(project.config.limits, tree.rootRunId, tree.observed),
+        () => checkBudget(project.config.limits, tree.observed),
       )
     : runDryStrategy(
         traced,

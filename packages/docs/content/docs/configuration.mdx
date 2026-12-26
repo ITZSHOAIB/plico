@@ -103,7 +103,7 @@ Budgets for one run, counted over the root run and every child run. There are no
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `limits.maxTokens` | positive integer | none | Input plus output tokens across model calls and summaries. |
-| `limits.maxDurationMs` | positive integer | none | Milliseconds the run may spend working. Approval waits do not count. |
+| `limits.maxDurationMs` | positive integer | none | Milliseconds the run may spend in model calls, tools and workflow steps. Approval waits and downtime do not count. |
 
 A run over a budget stops with `run.error` phase `budget`. See
 [Context compaction](/docs/compaction#budgets).

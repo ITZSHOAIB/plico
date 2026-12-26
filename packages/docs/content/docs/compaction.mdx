@@ -126,7 +126,7 @@ export default defineConfig({
 | Key | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `limits.maxTokens` | positive integer | none | Input plus output tokens across model calls and summaries. |
-| `limits.maxDurationMs` | positive integer | none | Milliseconds the run may spend working. |
+| `limits.maxDurationMs` | positive integer | none | Milliseconds the run may spend in model calls, tools and workflow steps. |
 
 Plico checks both before every model call. A run over a budget stops with `run.error` phase
 `budget`, such as "The run used 330 tokens, over limits.maxTokens (250).", then `run.failed`.
@@ -134,10 +134,12 @@ Work already finished is kept, and a call in progress is not cut off.
 
 - **Subagents count toward the run that started them.** The budget covers the root run and every
   child run. When a subagent passes it, the whole run stops; the supervisor does not carry on.
-- **Approval waits do not count.** Time from `run.waiting` to the `approval.decided` that ends it
-  is left out, so a run can wait a day for a person and still have its full time budget.
-- **Replay makes the same decision.** Budgets are measured from recorded events and their
-  timestamps, so a run that resumes after a crash or an approval stops at the same point.
+- **Waiting and downtime do not count.** A run can wait a day for an approval, or sit interrupted
+  while the server is down, and still have the rest of its time budget. A step that a crash cut
+  short counts only once it finishes on recovery.
+- **Replay makes the same decision.** Token use comes from recorded events and each step's time is
+  recorded with its result, so a run that resumes after a crash or an approval stops at the same
+  point.
 
 Spend limits in money wait until providers report cost reliably. Evals have their own
 `maxTokens` and `maxLatencyMs` checks per case; see [Evals](/docs/evals).

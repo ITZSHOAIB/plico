@@ -2,10 +2,13 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ModelChunk, PlicoEvent } from "../index.js";
-import { createSqliteEngine, createSqliteEventStore, runProject } from "../index.js";
+import { createSqliteEngine, createSqliteEventStore, recoverRuns, runProject } from "../index.js";
 import { compactionProject, done, fakeProvider } from "../testing/compaction.js";
 
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 const model = 'model: { provider: "openai", name: "gpt-5" }';
 
@@ -146,5 +149,110 @@ describe("run budgets", () => {
     await until(async () => (await eventStore.getRun("run-1"))?.status !== "waiting");
 
     expect((await eventStore.getRun("run-1"))?.status).toBe("completed");
+  });
+
+  it("counts a workflow's own steps", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.stubGlobal("work", (ms: number) => vi.setSystemTime(Date.now() + ms));
+    const root = await compactionProject(`${model}, limits: { maxDurationMs: 5000 }`);
+    await mkdir(join(root, "agents"));
+    await writeFile(join(root, "agents", "writer.md"), "You write.");
+    await mkdir(join(root, "workflows"));
+    await writeFile(
+      join(root, "workflows", "report.ts"),
+      `export default {
+        description: "Collect, then write.",
+        async run({ agent, step }) {
+          await step("collect", () => { globalThis.work(6000); });
+          return agent("writer", { task: "Write" });
+        },
+      };`,
+    );
+    const provider = fakeProvider(done);
+
+    const run = await runProject(root, { workflow: "report", message: "Go", provider });
+
+    expect(provider.requests).toHaveLength(0);
+    expect(stopped(run.events)[0]).toMatchObject({
+      payload: { message: "The run worked for 6000 ms, over limits.maxDurationMs (5000)." },
+    });
+  });
+
+  describe("with a crash", () => {
+    const hour = 60 * 60 * 1000;
+
+    /** Works 1 s per turn. The process "dies" inside two model calls, each time for an hour. */
+    async function crashTwice(maxDurationMs: number) {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      const root = await compactionProject(`${model}, limits: { maxDurationMs: ${maxDurationMs} }`);
+      const databasePath = join(root, "state.sqlite");
+      const eventStore = createSqliteEventStore({ databasePath });
+      let calls = 0;
+      const dyingAt = (turn: number) => {
+        let reach = () => {};
+        const reached = new Promise<void>((resolve) => {
+          reach = resolve;
+        });
+        const provider = {
+          async *stream(): AsyncGenerator<ModelChunk> {
+            const now = calls++;
+            vi.setSystemTime(Date.now() + 1000);
+            if (now === turn) {
+              reach();
+              await new Promise(() => {});
+            }
+            if (now >= 5) yield* done();
+            else {
+              yield {
+                type: "tool.call",
+                call: { id: `c${now}`, name: "fetch", arguments: { path: "a.md" } },
+              };
+              yield { type: "finish", usage: { inputTokens: 1, outputTokens: 1 } };
+            }
+          },
+        };
+        return { provider, reached };
+      };
+      const attempt = () => ({
+        eventStore,
+        engine: createSqliteEngine({ databasePath }),
+        providerRecoveryKey: "key",
+      });
+
+      const first = dyingAt(1);
+      const started = runProject(root, {
+        ...attempt(),
+        runId: "run-1",
+        message: "Read",
+        provider: first.provider,
+      });
+      await Promise.race([first.reached, started]);
+      vi.setSystemTime(Date.now() + hour);
+      const second = dyingAt(3);
+      const recovered = recoverRuns({ ...attempt(), provider: second.provider });
+      await Promise.race([second.reached, recovered]);
+      vi.setSystemTime(Date.now() + hour);
+      await recoverRuns({ ...attempt(), provider: dyingAt(-1).provider });
+      return { run: await eventStore.getRun("run-1"), events: await eventStore.getEvents("run-1") };
+    }
+
+    it("does not count the time the run was down", async () => {
+      const { run, events } = await crashTwice(60_000);
+
+      expect(stopped(events)).toEqual([]);
+      expect(run?.status).toBe("completed");
+    });
+
+    it("still stops a recovered run that works past the budget", async () => {
+      const { run, events } = await crashTwice(2500);
+
+      expect(run?.status).toBe("failed");
+      expect(stopped(events)[0]).toMatchObject({
+        payload: {
+          phase: "budget",
+          message: "The run worked for 3000 ms, over limits.maxDurationMs (2500).",
+        },
+      });
+    });
   });
 });

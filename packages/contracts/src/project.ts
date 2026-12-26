@@ -66,7 +66,7 @@ export interface ProjectConfig {
   limits?: {
     /** Input plus output tokens across model calls and summaries. */
     maxTokens?: number;
-    /** Wall-clock milliseconds the run may spend working. */
+    /** Milliseconds the run may spend in model calls, tools and workflow steps. Waits and downtime do not count. */
     maxDurationMs?: number;
   };
   /** Shape of the input the agent accepts. `input` in `agent.md` overrides it. */
