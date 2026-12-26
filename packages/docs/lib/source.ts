@@ -7,6 +7,13 @@ import remarkPrompt from "remark-prompt";
 import { toAgentMarkdown } from "./agent-markdown";
 import { docsRoute, getMarkdownUrl } from "./shared";
 
+const promptButtons = [
+  "copy",
+  "claude",
+  "chatgpt",
+  { menu: ["gemini", "cursor", "github-copilot", "copilot", "grok", "perplexity", "mistral"] },
+];
+
 const docs = defineDocs({
   dir: "content/docs",
   docs: {
@@ -16,7 +23,7 @@ const docs = defineDocs({
     },
     // the default themes' comments and parameters are too faint for AA contrast
     mdxOptions: applyMdxPreset({
-      remarkPlugins: (plugins) => [remarkPrompt, ...plugins],
+      remarkPlugins: (plugins) => [[remarkPrompt, { buttons: promptButtons }], ...plugins],
       rehypeCodeOptions: { themes: { light: "github-light-default", dark: "github-dark-default" } },
     }),
   },
