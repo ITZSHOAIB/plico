@@ -263,7 +263,11 @@ Approval policy applies in evals as it does in a run. Three cases cover a tool t
 - **Denied.** `"approved": false` ends the run as `failed` before the tool runs. Use
   `expect: { status: failed }`.
 
-An `approval.decide` step that does not follow a tool call needing approval fails the case. See
+An `approval.decide` step that does not follow a tool call needing approval ends the run as `failed`.
+A denied case expects `failed`, so it still passes if the tool has lost its approval gate. Always add
+the held case next to it: without the gate, that run completes instead of waiting, and the case
+fails. To confirm a denial, read the line under the case in the results: it says
+`Approval for <tool> was denied.` See [Example: a refund agent](/docs/refund-agent#the-evals) and
 [Approvals](/docs/approvals).
 
 ## Turn a run into a case
