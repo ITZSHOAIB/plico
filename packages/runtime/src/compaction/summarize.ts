@@ -23,8 +23,9 @@ export interface Summary {
 const INSTRUCTIONS = [
   "You compress conversations so an assistant can continue them with less context.",
   "Summarize the conversation you are given. Keep every fact, decision, name, number, file path,",
-  "open question and commitment the assistant will need. Merge any earlier summary into yours.",
-  "Write plain notes, not a reply to anyone.",
+  "open question and commitment the assistant will need. Copy artifact paths, run IDs and",
+  "tool-call IDs exactly, so the assistant can read the original content back from its workspace.",
+  "Merge any earlier summary into yours. Write plain notes, not a reply to anyone.",
 ].join(" ");
 
 /** `compaction.model` when the host can serve it, else the agent's own model and provider. */

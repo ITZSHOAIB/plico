@@ -38,6 +38,8 @@ export async function runProviderBackedRun(
   outputSchema?: JsonSchema,
   toolset?: AgentToolset,
   summarizer: Summarizer = { provider, model, window: resolveContextWindow(model).tokens },
+  /** Throws once the run tree has passed its `limits`; called before every model turn. */
+  checkLimits: () => void = () => {},
 ): Promise<ProviderRunOutput> {
   const maxSteps = model?.maxSteps ?? 10;
   if (outputSchema !== undefined && tools.some((tool) => tool.name === "submit_result")) {
@@ -107,6 +109,7 @@ export async function runProviderBackedRun(
   });
 
   for (let turn = 0; turn < maxSteps; turn++) {
+    checkLimits();
     const modelRequest: Omit<ModelRequest, "messages"> = {
       maxSteps,
       tools: providerTools,
