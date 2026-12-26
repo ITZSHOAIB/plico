@@ -1,5 +1,17 @@
 # @plico-ai/server
 
+## 0.8.0
+
+### Patch Changes
+
+- 22dae40: Update dependencies: `hono` 4.13.19 → 4.13.26.
+- Updated dependencies [9449a74]
+- Updated dependencies [f84bcd4]
+- Updated dependencies [7a30633]
+  - @plico-ai/core@0.8.0
+  - @plico-ai/runtime@0.8.0
+  - @plico-ai/contracts@0.8.0
+
 ## 0.7.0
 
 ### Patch Changes
