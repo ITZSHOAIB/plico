@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
-import { Hero } from "@/components/home/hero";
-import { Views } from "@/components/home/sections/events";
-import { Files } from "@/components/home/sections/files";
-import { Film } from "@/components/home/sections/film";
-import { Kit } from "@/components/home/sections/kit";
-import { Start } from "@/components/home/sections/start";
-import { Today } from "@/components/home/sections/today";
+import { SOURCES } from "@/components/home/hero/files";
+import { Hero } from "@/components/home/hero/hero";
+import { Flow } from "@/components/home/light/light";
+import { Backend } from "@/components/home/sections/backend";
+import { CodingAgent, Start } from "@/components/home/sections/closing";
+import { HOSTS } from "@/components/home/sections/hosts";
+import { Models } from "@/components/home/sections/models";
+import { configFor, MODELS } from "@/components/home/sections/models-data";
+import { Replay } from "@/components/home/sections/replay";
+import { Status } from "@/components/home/sections/status";
+import { Studio } from "@/components/home/sections/studio";
+import { Tests } from "@/components/home/sections/tests";
+import { Wait } from "@/components/home/sections/wait";
+import { Code } from "@/components/home/ui/code";
 import { appName, gitConfig, homeImageUrl, siteUrl } from "@/lib/shared";
 
 const title = "Plico: the agent harness for TypeScript";
@@ -42,21 +49,37 @@ const jsonLd = {
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
 };
 
+const code = {
+  agent: <Code lang="md" code={SOURCES.agent} />,
+  asks: <Code lang="ts" code={SOURCES.asks} />,
+  acts: <Code lang="ts" code={SOURCES.acts} />,
+};
+
+const models = MODELS.map((model) => <Code key={model.id} lang="ts" code={configFor(model)} />);
+const hosts = HOSTS.map((host) => <Code key={host.label} lang="ts" code={host.code} />);
+
 export default function HomePage() {
   return (
-    <div className="ph-frame">
+    <>
       <script
         type="application/ld+json"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: static JSON-LD built from our own content
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <Hero />
-      <Film />
-      <Files />
-      <Views />
-      <Kit />
-      <Today />
+      <Hero code={code} />
+      <Flow from={50} to={77} hot />
+      <Wait />
+      <Flow from={77} to={80} deep={330} />
+      <Studio />
+      <Replay />
+      <Flow from={75} to={27} />
+      <Tests />
+      <Models code={models} />
+      <Backend code={hosts} />
+      <CodingAgent />
+      <Status />
+      <Flow from={50} to={50} />
       <Start />
-    </div>
+    </>
   );
 }

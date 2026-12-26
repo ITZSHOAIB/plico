@@ -4,7 +4,7 @@ export const dynamic = "force-static";
 
 export function GET() {
   return ogImage(
-    "Bring prompts and tools. Plico handles the harness.",
-    "The agent harness for TypeScript.",
+    "Build an agent from files. It asks before it acts.",
+    "A TypeScript framework for AI agents.",
   );
 }
