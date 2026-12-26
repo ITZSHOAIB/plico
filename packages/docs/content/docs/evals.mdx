@@ -73,6 +73,7 @@ Without a fixture, the case is skipped by scripted `plico eval` and listed as `S
 | `contains` | The final output contains this text. |
 | `tool` | Each named tool was called. A name or a list. |
 | `notTool` | None of the named tools was called. |
+| `denied` | A decision denied each named tool. A name or a list. A run that fails for another reason, waits or times out does not count. |
 | `artifact` | Each named artifact file was written. |
 | `output` | Each field matches the run's `structuredOutput`. Nested objects match the fields they list. |
 | `maxTokens` | The run used at most this many tokens. Live runs only. |
@@ -261,14 +262,13 @@ Approval policy applies in evals as it does in a run. Three cases cover a tool t
 - **Approved.** `{ "type": "approval.decide", "approved": true }` right after the tool call. The run
   records `approval.requested` and `approval.decided`, uses the step's `result` and carries on.
 - **Denied.** `"approved": false` ends the run as `failed` before the tool runs. Use
-  `expect: { status: failed }`.
+  `expect: { status: failed, denied: <tool> }`.
 
-An `approval.decide` step that does not follow a tool call needing approval ends the run as `failed`.
-A denied case expects `failed`, so it still passes if the tool has lost its approval gate. Always add
-the held case next to it: without the gate, that run completes instead of waiting, and the case
-fails. To confirm a denial, read the line under the case in the results: it says
-`Approval for <tool> was denied.` See [Example: a refund agent](/docs/refund-agent#the-evals) and
-[Approvals](/docs/approvals).
+`status: failed` alone does not prove a denial. If the tool has lost its approval gate, the
+`approval.decide` step has no request to decide, so the run ends as `failed` anyway. `denied` checks
+the recorded decision, and fails the case when there is none. Plico 0.7.0 and earlier do not have
+`denied`, and ignore it in a `.script.json` file. See
+[Example: a refund agent](/docs/refund-agent#the-evals) and [Approvals](/docs/approvals).
 
 ## Turn a run into a case
 

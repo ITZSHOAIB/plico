@@ -23,6 +23,7 @@ export {
   formatEvalCase,
   type ParsedEvalCase,
   parseEvalCase,
+  toEvalExpect,
 } from "./eval-case.js";
 export { evalFileRole } from "./eval-files.js";
 export { type Frontmatter, parseFrontmatter } from "./frontmatter.js";

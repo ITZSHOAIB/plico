@@ -9,6 +9,8 @@ export interface EvalCaseExpect {
   contains?: string;
   tool?: string[];
   notTool?: string[];
+  /** Tools whose approval a person denied. */
+  denied?: string[];
   artifact?: string[];
   maxTokens?: number;
   maxLatencyMs?: number;
@@ -83,6 +85,7 @@ const EXPECT_CHECKS: Record<keyof EvalCaseExpect, Check> = {
   contains: text,
   tool: names,
   notTool: names,
+  denied: names,
   artifact: names,
   maxTokens: positiveInteger,
   maxLatencyMs: positiveInteger,
@@ -138,6 +141,14 @@ function toScorerRef(entry: unknown): EvalScorerRef {
   return ref as unknown as EvalScorerRef;
 }
 
+/** The written `expect` with a single name in a name list turned into a list of one. */
+export function toEvalExpect(written: Record<string, unknown>): EvalCaseExpect {
+  const expect = { ...written };
+  for (const key of ["tool", "notTool", "denied", "artifact"])
+    if (typeof expect[key] === "string") expect[key] = [expect[key]];
+  return expect as EvalCaseExpect;
+}
+
 const TOP_LEVEL_CHECKS: Record<string, Check> = {
   input: () => undefined,
   expect: mapping,
@@ -186,12 +197,9 @@ export function parseEvalCase(path: string, source: string): ParsedEvalCase {
   issues.sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
   if (issues.length > 0) return { kind: "case", definition: empty, issues, lineAt };
 
-  const expect = { ...(data.expect as Record<string, unknown>) };
-  for (const key of ["tool", "notTool", "artifact"])
-    if (typeof expect[key] === "string") expect[key] = [expect[key]];
   const definition: EvalCaseDefinition = {
     ...empty,
-    expect: expect as EvalCaseExpect,
+    expect: toEvalExpect((data.expect as Record<string, unknown>) ?? {}),
     mocks: (data.mocks as Record<string, unknown>) ?? {},
     trials: (data.trials as number) ?? 1,
     tags: (data.tags as string[]) ?? [],

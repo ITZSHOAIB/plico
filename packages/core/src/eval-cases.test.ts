@@ -31,6 +31,7 @@ expect:
   contains: VPN
   tool: [create_ticket]
   notTool: send_email
+  denied: issue_refund
   artifact: report.md
   maxTokens: 4000
   maxLatencyMs: 30000
