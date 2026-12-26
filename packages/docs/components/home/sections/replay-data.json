@@ -1,0 +1,283 @@
+[
+  {
+    "seq": 1,
+    "last": 1,
+    "ms": 0,
+    "type": "run.started",
+    "payload": {
+      "projectName": "Refund Agent",
+      "agentId": "main"
+    }
+  },
+  {
+    "seq": 2,
+    "last": 2,
+    "ms": 36,
+    "type": "instructions.composed",
+    "payload": {
+      "length": 451,
+      "sources": ["agent.md", "skills/triage/SKILL.md"],
+      "content": "# Refund Agent  You help support staff with refund requests.  - Look up the order with `lookup_o …"
+    }
+  },
+  {
+    "seq": 3,
+    "last": 3,
+    "ms": 113,
+    "type": "tools.discovered",
+    "payload": {
+      "tools": [
+        {
+          "name": "issue_refund",
+          "source": "tools/issue-refund.tool.ts",
+          "approval": {
+            "required": true,
+            "reason": "Refunds move money and cannot be undone."
+          }
+        },
+        {
+          "name": "lookup_order",
+          "source": "tools/lookup-order.tool.ts",
+          "approval": {
+            "required": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "seq": 4,
+    "last": 4,
+    "ms": 118,
+    "type": "input.received",
+    "payload": {
+      "content": "Refund order A-1001"
+    }
+  },
+  {
+    "seq": 5,
+    "last": 5,
+    "ms": 166,
+    "type": "model.request",
+    "payload": {
+      "model": {
+        "provider": "openai-compatible",
+        "name": "demo-model"
+      },
+      "messages": 2
+    }
+  },
+  {
+    "seq": 7,
+    "last": 13,
+    "ms": 317,
+    "type": "model.delta",
+    "payload": {
+      "text": "I will look up the order first. "
+    }
+  },
+  {
+    "seq": 14,
+    "last": 14,
+    "ms": 392,
+    "type": "model.response",
+    "payload": {
+      "content": "I will look up the order first. ",
+      "usage": {
+        "inputTokens": 412,
+        "outputTokens": 24
+      },
+      "toolCalls": [
+        {
+          "id": "t0",
+          "name": "lookup_order",
+          "arguments": {
+            "orderId": "A-1001"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "seq": 15,
+    "last": 15,
+    "ms": 398,
+    "type": "tool.call",
+    "payload": {
+      "toolName": "lookup_order",
+      "arguments": {
+        "orderId": "A-1001"
+      }
+    }
+  },
+  {
+    "seq": 16,
+    "last": 16,
+    "ms": 405,
+    "type": "tool.result",
+    "payload": {
+      "toolName": "lookup_order",
+      "result": {
+        "id": "A-1001",
+        "status": "delivered",
+        "total": 42
+      }
+    }
+  },
+  {
+    "seq": 17,
+    "last": 17,
+    "ms": 410,
+    "type": "model.request",
+    "payload": {
+      "model": {
+        "provider": "openai-compatible",
+        "name": "demo-model"
+      },
+      "messages": 4
+    }
+  },
+  {
+    "seq": 19,
+    "last": 36,
+    "ms": 456,
+    "type": "model.delta",
+    "payload": {
+      "text": "Order A-1001 was delivered and the total is $42, so it can be refunded. Please approve the refund."
+    }
+  },
+  {
+    "seq": 37,
+    "last": 37,
+    "ms": 580,
+    "type": "model.response",
+    "payload": {
+      "content": "Order A-1001 was delivered and the total is $42, so it can be refunded. Please approve the refund.",
+      "usage": {
+        "inputTokens": 470,
+        "outputTokens": 33
+      },
+      "toolCalls": [
+        {
+          "id": "t1",
+          "name": "issue_refund",
+          "arguments": {
+            "orderId": "A-1001"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "seq": 38,
+    "last": 38,
+    "ms": 582,
+    "type": "tool.call",
+    "payload": {
+      "toolName": "issue_refund",
+      "arguments": {
+        "orderId": "A-1001"
+      }
+    }
+  },
+  {
+    "seq": 39,
+    "last": 39,
+    "ms": 589,
+    "type": "approval.requested",
+    "payload": {
+      "toolName": "issue_refund",
+      "arguments": {
+        "orderId": "A-1001"
+      },
+      "approval": {
+        "required": true,
+        "reason": "Refunds move money and cannot be undone."
+      }
+    }
+  },
+  {
+    "seq": 40,
+    "last": 40,
+    "ms": 594,
+    "type": "run.waiting",
+    "payload": {
+      "toolName": "issue_refund"
+    }
+  },
+  {
+    "seq": 41,
+    "last": 41,
+    "ms": 10602,
+    "type": "approval.decided",
+    "payload": {
+      "approved": true
+    }
+  },
+  {
+    "seq": 42,
+    "last": 42,
+    "ms": 10619,
+    "type": "tool.result",
+    "payload": {
+      "toolName": "issue_refund",
+      "result": {
+        "orderId": "A-1001",
+        "status": "refunded"
+      }
+    }
+  },
+  {
+    "seq": 43,
+    "last": 43,
+    "ms": 10622,
+    "type": "model.request",
+    "payload": {
+      "model": {
+        "provider": "openai-compatible",
+        "name": "demo-model"
+      },
+      "messages": 6
+    }
+  },
+  {
+    "seq": 45,
+    "last": 47,
+    "ms": 10729,
+    "type": "model.delta",
+    "payload": {
+      "text": "Refunded order A-1001."
+    }
+  },
+  {
+    "seq": 48,
+    "last": 48,
+    "ms": 10764,
+    "type": "model.response",
+    "payload": {
+      "content": "Refunded order A-1001.",
+      "usage": {
+        "inputTokens": 528,
+        "outputTokens": 42
+      }
+    }
+  },
+  {
+    "seq": 49,
+    "last": 49,
+    "ms": 10766,
+    "type": "assistant.output",
+    "payload": {
+      "content": "Refunded order A-1001."
+    }
+  },
+  {
+    "seq": 50,
+    "last": 50,
+    "ms": 10769,
+    "type": "run.completed",
+    "payload": {
+      "output": "Refunded order A-1001."
+    }
+  }
+]
