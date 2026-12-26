@@ -163,6 +163,23 @@ run.waiting: approval required
 Dry run waiting for approval.
 ```
 
+## Add it to your own project
+
+To add the same refund tool to a Plico project you already have, give your coding agent this prompt:
+
+```prompt title="Add a refund tool that waits for approval" open cursor
+Add an `issue_refund` tool to this Plico project. A person must approve every refund before the tool runs.
+
+Read https://plico.sohab.dev/llms.mdx/docs/refund-agent/content.md first, and follow its tool and evals.
+
+- Set `approval: { required: true }` on the tool.
+- Add evals for the approved, denied and held cases.
+- Don't change the other tools, and don't remove an approval or weaken an eval to make a check pass.
+- Run `npx plico validate .` and `npx plico eval .` until both pass. No API key is needed.
+- Then remove the approval for a moment and check that the evals fail. Put it back and run them again.
+- Ask me before you connect a real payment system.
+```
+
 ## With a model
 
 Pick a provider when you scaffold (`--provider anthropic`), put the key in `.env`, then

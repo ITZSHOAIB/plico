@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { PromptClient } from "@/components/prompt-client";
 import { Provider } from "@/components/provider";
 import { appName, homeImageUrl, siteUrl } from "@/lib/shared";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
+import "remark-prompt/styles.css";
 import "./global.css";
 
 export const metadata: Metadata = {
@@ -21,6 +23,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
     <html lang="en" suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
         <Provider>{children}</Provider>
+        <PromptClient />
       </body>
     </html>
   );

@@ -34,9 +34,17 @@ into `.claude/skills/plico`.
 
 ## A prompt that works
 
-> Build a support agent with Plico (https://plico.sohab.dev/llms.txt). It needs a `lookup_order` tool
-> and an `issue_refund` tool that waits for human approval. Add evals for the approved, denied and
-> held cases. Run `plico validate` and `plico eval` until they pass. No API key is needed.
+Copy this into your coding agent, or open it in Cursor. It names the docs, the limits and the checks:
+
+```prompt title="Build a support agent" open cursor
+Build a support agent with Plico. Find the pages you need in https://plico.sohab.dev/llms.txt and read them first.
+
+- Add a `lookup_order` tool, and an `issue_refund` tool that waits for human approval.
+- Add evals for the approved, denied and held cases.
+- Run `npx plico validate .` and `npx plico eval .` until both pass. No API key is needed.
+- Don't remove an approval or weaken an eval to make a check pass.
+- Ask me before you connect a real order or payment system.
+```
 
 [Example: a refund agent](/docs/refund-agent) is what this produces.
 

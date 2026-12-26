@@ -101,6 +101,11 @@ pre {
   background: var(--plico-accent-line);
 }
 
+/* A docs URL in a prompt is one long word; on a phone the block would cut it off. */
+.remark-prompt-preview a {
+  overflow-wrap: anywhere;
+}
+
 /* Accent is used sparingly: links, the active page, and selection. */
 .prose a:not([data-card]) {
   color: var(--plico-accent);
