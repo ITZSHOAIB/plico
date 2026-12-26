@@ -6,6 +6,7 @@ import { build, type Plugin } from "esbuild";
 import { resolveAuthoringModule, SPECIFIER } from "./authoring.js";
 import { normalizeCompactionConfig, validateCompactionConfig } from "./config-compaction.js";
 import { normalizeEvalsConfig, validateEvalsConfig } from "./config-evals.js";
+import { normalizeLimitsConfig, validateLimitsConfig } from "./config-limits.js";
 import { normalizeMcpConfig, validateMcpConfig } from "./config-mcp.js";
 import { configLoadMessage, missingFileMessage, ProjectConfigError } from "./errors.js";
 import { getProjectPaths, getProjectRelativePaths } from "./layout.js";
@@ -179,6 +180,7 @@ function normalizeProjectConfig(value: unknown, configPath: string): ProjectConf
   if (config.evals !== undefined) normalized.evals = normalizeEvalsConfig(config.evals);
   if (config.compaction !== undefined)
     normalized.compaction = normalizeCompactionConfig(config.compaction);
+  if (config.limits !== undefined) normalized.limits = normalizeLimitsConfig(config.limits);
   if (config.mcpServers !== undefined)
     normalized.mcpServers = normalizeMcpConfig(config.mcpServers);
 
@@ -359,6 +361,8 @@ function validateProjectConfigShape(value: unknown): ValidationIssue[] {
     issues.push(...validateEvalsConfig(value.evals, relativePaths.configFile));
   if (Object.hasOwn(value, "compaction"))
     issues.push(...validateCompactionConfig(value.compaction, relativePaths.configFile));
+  if (Object.hasOwn(value, "limits"))
+    issues.push(...validateLimitsConfig(value.limits, relativePaths.configFile));
   if (Object.hasOwn(value, "mcpServers"))
     issues.push(...validateMcpConfig(value.mcpServers, relativePaths.configFile));
   if (Object.hasOwn(value, "approvals")) {

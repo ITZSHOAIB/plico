@@ -1,171 +1,405 @@
-/*
- * Homepage: a drawing set in paper and ink with the Verdigris accent. Scoped to .plico-home.
- * Brand values match app/global.css; the extra tones are mixed from them.
- */
 .plico-home {
-  --ph-paper: #f7f9f8;
-  --ph-paper-2: #eef2f1;
-  --ph-panel: #ffffff;
-  --ph-ink: #141a19;
-  --ph-muted: #4d5856;
-  --ph-line: #dbe2e0;
-  --ph-accent: #0f6e5c;
-  --ph-hl: #cdeee4;
-  --ph-ink-2: color-mix(in srgb, var(--ph-ink) 62%, transparent);
-  --ph-line-strong: color-mix(in srgb, var(--ph-ink) 82%, transparent);
-  --ph-max: 1320px;
-  --ph-gutter: clamp(1rem, 3vw, 2rem);
-  --ph-status-h: 28px;
-  --font-pixel: var(--font-geist-pixel), var(--font-mono);
-  /* 6 of 16 cells: the dithered shadow under windows, plates and bubbles */
-  --ph-dither-6: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v1h-1zM2 0h1v1h-1zM1 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 3h1v1h-1z'/%3E%3C/svg%3E");
-  background: var(--ph-paper);
-  color: var(--ph-ink);
-  padding-bottom: var(--ph-status-h);
-  /* the marks on the frame's edge overhang it by half */
-  overflow-x: clip;
+  --bg: #e6ebee;
+  --ink: #071513;
+  --soft: #3b4c4a;
+  --glass: #f8fbfb;
+  --line: #07151330;
+  --on: #00705a;
+  --tint: #d0eae3;
+  --hot: #ff5313;
+  --hot-ink: #ad3000;
+  --hot-tint: #ffe1d4;
+  --film: conic-gradient(
+    from 200deg,
+    #dfe8f4,
+    #9fd9d2,
+    #b9b4f2,
+    #f3cfe0,
+    #cfe6ff,
+    #a9e4d4,
+    #dfe8f4
+  );
+  --glow: #ffffff;
+  --dot: "Doto Variable", var(--font-mono);
+  color-scheme: light;
+  position: relative;
+  overflow: clip;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    450 16px / 1.45 "Archivo Variable",
+    var(--font-sans);
 }
-
 .dark .plico-home {
-  --ph-paper: #0b0d0d;
-  --ph-paper-2: #111414;
-  --ph-panel: #121615;
-  --ph-ink: #e7ecea;
-  --ph-muted: #9aa6a3;
-  --ph-line: #253030;
-  --ph-accent: #62bfa8;
-  --ph-hl: #1d4a40;
+  --bg: #020406;
+  --ink: #effaf8;
+  --soft: #a7b8b7;
+  --glass: #070d11;
+  --line: #cfe9ff2e;
+  --on: #7dffe0;
+  --tint: #0b2a27;
+  --hot-ink: #ff9a66;
+  --hot-tint: #351304;
+  --film: conic-gradient(
+    from 200deg,
+    #0d2f3a,
+    #1fae9d,
+    #2c3a9c,
+    #7a3f8f,
+    #15486e,
+    #2fd3bb,
+    #0d2f3a
+  );
+  --glow: #0a2430;
+  color-scheme: dark;
 }
-
-.plico-home ::selection {
-  background: var(--ph-hl);
-  color: var(--ph-ink);
-}
-
-.plico-home em {
-  font-style: normal;
-  color: var(--ph-accent);
-  font-weight: 500;
-}
-
-/* The sheet: a framed column of figures */
-.ph-frame {
+.pl-light {
+  position: absolute;
+  inset: 0 0 auto;
   width: 100%;
-  max-width: var(--ph-max);
-  margin: 0 auto;
-  border-inline: 1px solid var(--ph-line);
-}
-
-.ph-figure {
-  position: relative;
-  border-top: 1px solid var(--ph-line);
-  padding: clamp(4rem, 8vw, 5.5rem) var(--ph-gutter);
-  scroll-margin-top: 3.5rem;
-  isolation: isolate;
-}
-.ph-mark {
-  position: absolute;
-  top: 0;
-  z-index: 3;
-  width: 11px;
-  height: 11px;
-  color: var(--ph-line-strong);
-  translate: 0 -50%;
-}
-.ph-mark-left {
-  left: 0;
-  translate: -50% -50%;
-}
-.ph-mark-right {
-  right: 0;
-  translate: 50% -50%;
-}
-
-/* Hidden until an engine pops it in; the server never sets it */
-.plico-home [data-hidden] {
-  visibility: hidden;
-}
-
-/* Titles: a sentence in the light voice, key terms a step up in the accent */
-.ph-figure-head h2 {
-  max-width: 30ch;
-  margin: 0;
-  font-size: clamp(1.75rem, 1rem + 2.2vw, 2.75rem);
-  line-height: 1.12;
-  font-weight: 300;
-  letter-spacing: -0.03em;
-  text-wrap: balance;
-}
-.ph-lede {
-  max-width: 38rem;
-  margin: 1.25rem 0 0;
-  font-size: 1.05rem;
-  line-height: 1.6;
-  color: var(--ph-muted);
-}
-
-/* A status plate: lamp cell, event cell, over a dithered shadow */
-.ph-plate {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  width: fit-content;
-  height: 1.9rem;
-  margin-bottom: 1rem;
-  font: 400 0.95rem / 1 var(--font-pixel);
-}
-.ph-plate-lamp {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  border: 1px solid var(--ph-ink);
-  background: var(--ph-paper);
-}
-.ph-plate-lamp i {
-  width: 0.55rem;
-  height: 0.55rem;
-  border: 1px solid var(--ph-ink);
-  border-radius: 50%;
-  background: var(--ph-accent);
-}
-.ph-plate-text {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0 0.75rem;
-  border: 1px solid var(--ph-ink);
-  border-left: 0;
-  background: var(--ph-paper);
-}
-.ph-plate-text b {
-  font-weight: 400;
-  color: var(--ph-muted);
-}
-
-.ph-shadow {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  translate: 3px 4px;
-  background: var(--ph-ink-2);
-  mask-image: var(--ph-dither-6);
-  mask-size: 4px 4px;
+  height: 0;
   pointer-events: none;
 }
-
-.ph-lamp {
-  display: inline-block;
-  flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
-  border: 1px solid var(--ph-ink);
-  border-radius: 50%;
-  background: var(--ph-accent);
+.plico-home > :not(.pl-light) {
+  position: relative;
 }
-
+.plico-home main {
+  padding: 0 14px;
+  max-width: 1440px;
+  margin: auto;
+}
+.plico-home code {
+  font-size: 0.92em;
+}
+.plico-home :focus-visible {
+  outline: 2px solid var(--on);
+  outline-offset: 3px;
+}
+.plico-home small {
+  font-size: inherit;
+  font-weight: 450;
+  color: var(--soft);
+}
+.pl-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 1440px;
+  margin: auto;
+  padding: 4px 6px 4px 14px;
+  font-weight: 600;
+}
+.pl-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  margin-right: auto;
+  font-size: 20px;
+}
+.pl-logo {
+  width: 26px;
+  flex: none;
+}
+.pl-header nav {
+  display: flex;
+  gap: 14px;
+  margin-right: 2px;
+}
+.pl-header nav a {
+  padding: 10px 0;
+}
+.pl-header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+.pl-header svg:not(.pl-logo) {
+  width: 19px;
+}
+.pl-header :is(a, button):hover {
+  color: var(--on);
+}
+.pl-from-tablet,
+.dark .pl-when-light,
+html:not(.dark) .pl-when-dark {
+  display: none;
+}
+.pl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 46px;
+  padding: 0 20px;
+  background: var(--line);
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  /* two opposite corners cut, on every control */
+  --cut: 11px;
+  clip-path: polygon(
+    var(--cut) 0,
+    100% 0,
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    0 100%,
+    0 var(--cut)
+  );
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.pl-btn:hover {
+  background: color-mix(in srgb, var(--on) 34%, var(--bg));
+}
+.pl-btn:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 3px var(--ink);
+}
+.pl-btn-main {
+  background: var(--ink);
+  color: var(--bg);
+}
+.pl-btn-main:hover {
+  background: var(--on);
+}
+.pl-btn-main:focus-visible {
+  box-shadow: inset 0 0 0 3px var(--hot);
+}
+.pl-btn code {
+  font-weight: 550;
+}
+.pl-btn-hot {
+  background: var(--hot);
+  color: #180500;
+}
+.pl-btn-hot:hover {
+  background: #ff8452;
+}
+.pl-switch,
+.pl-quiet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+  font-weight: 620;
+  cursor: pointer;
+}
+.pl-quiet {
+  color: var(--soft);
+}
+:is(.pl-switch, .pl-quiet):hover {
+  color: var(--on);
+}
+.pl-switch i {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  background: var(--soft);
+  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
+  transition: background 0.2s;
+}
+.pl-switch i::after {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: 16px;
+  background: var(--bg);
+  clip-path: inherit;
+  transition: transform 0.25s;
+}
+.pl-switch[aria-checked="true"] i {
+  background: var(--hot);
+}
+.pl-switch[aria-checked="true"] i::after {
+  transform: translateX(20px);
+}
+.pl-code {
+  font: 450 12px / 1.55 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pl-code code {
+  display: flex;
+  flex-direction: column;
+}
+.pl-code .line {
+  display: block;
+  min-height: 1.55em;
+  padding: 0 14px;
+}
+.pl-code span {
+  color: var(--shiki-light);
+}
+.dark .pl-code span {
+  color: var(--shiki-dark);
+}
+.pl-view {
+  position: relative;
+  overflow: auto;
+  height: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.pl-view:focus-visible {
+  outline-offset: -3px;
+}
+.pl-at {
+  background: var(--tint);
+  box-shadow: inset 3px 0 var(--on);
+}
+[data-hot] > .pl-code .pl-at {
+  background: var(--hot-tint);
+  box-shadow: inset 3px 0 var(--hot);
+}
+.pl-view[data-typing] .line {
+  animation: pl-type 0.13s steps(12) calc(var(--i) * 0.13s) both;
+}
+.pl-view[data-paused] .line {
+  animation-play-state: paused;
+}
+@keyframes pl-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+/* until the light is on, or where it cannot run, marks are plain outlines */
+.plico-home:not(.pl-lit) :is([data-light="shell"], [data-light="ring"]:not([data-on="0"])) {
+  outline: 2px solid var(--line);
+  outline-offset: 4px;
+}
+/* headings are formed by the light, then the real text takes over */
+.plico-home :is(h1, h2)[data-light] {
+  transition: opacity 0.45s;
+}
+.plico-home h1[data-light]:not([data-formed], [data-forming]) {
+  animation: pl-arrive 0.7s 2.1s both;
+}
+.plico-home [data-forming] {
+  opacity: 0;
+}
+.plico-home [data-forming="dim"] {
+  opacity: 0.07;
+}
+.plico-home [data-forming="over"] {
+  opacity: 1;
+}
+@keyframes pl-arrive {
+  from {
+    opacity: 0.07;
+  }
+}
+/* everything that takes turns keeps its place, so the page never jumps */
+.pl-stack {
+  display: grid;
+}
+.pl-stack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  transition:
+    opacity 0.45s,
+    visibility 0.45s;
+}
+.pl-stack > [data-off] {
+  opacity: 0;
+  visibility: hidden;
+}
+fieldset [aria-pressed] {
+  position: relative;
+}
+[data-auto] [aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 2px;
+  height: 3px;
+  background: var(--on);
+  transform-origin: left;
+  animation: pl-turn var(--turn) linear both;
+}
+[data-auto="held"] [aria-pressed="true"]::after {
+  animation-play-state: paused;
+}
+@keyframes pl-turn {
+  from {
+    transform: scaleX(0);
+  }
+}
+.pl-btn[data-press] {
+  animation: pl-press 0.8s cubic-bezier(0.3, 0, 0.2, 1);
+}
+@keyframes pl-press {
+  45% {
+    transform: scale(0.88);
+    filter: brightness(1.5);
+  }
+}
+.pl-burst {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  pointer-events: none;
+}
+/* on a phone the header stays, and the pause button with it, so it never covers the page */
+.plico-home > .pl-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  width: 100%;
+  background: var(--bg);
+}
+html:has(.plico-home) {
+  scroll-padding-top: 64px;
+}
+@media (max-width: 374px) {
+  .pl-from-phone {
+    display: none;
+  }
+}
+@media (min-width: 700px) {
+  .plico-home main {
+    padding: 0 40px;
+  }
+  .plico-home > .pl-header {
+    position: relative;
+    z-index: 20;
+    padding: 10px 28px 10px 40px;
+    background: none;
+  }
+  .pl-header .pl-pause {
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    background: color-mix(in srgb, var(--soft) 32%, var(--bg));
+    clip-path: polygon(
+      11px 0,
+      100% 0,
+      100% calc(100% - 11px),
+      calc(100% - 11px) 100%,
+      0 100%,
+      0 11px
+    );
+  }
+  .pl-brand {
+    font-size: 23px;
+  }
+  .pl-header nav {
+    gap: 28px;
+    margin-right: 16px;
+  }
+  .pl-from-tablet {
+    display: block;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .plico-home *,
-  .plico-home *::after {
+  .plico-home :is(*, ::before, ::after) {
     animation: none !important;
+    transition: none !important;
   }
 }
