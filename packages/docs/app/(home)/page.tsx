@@ -15,9 +15,9 @@ import { Wait } from "@/components/home/sections/wait";
 import { Code } from "@/components/home/ui/code";
 import { appName, gitConfig, homeImageUrl, siteUrl } from "@/lib/shared";
 
-const title = "Plico: the agent harness for TypeScript";
+const title = "Plico: TypeScript AI agents that ask before they act";
 const description =
-  "Bring prompts and tools; Plico handles the harness. Write the job in Markdown and the tools in TypeScript, and Plico gives your agent durable runs, an event log, approvals, artifacts, evals and a local Studio.";
+  "Build an AI agent from Markdown and TypeScript files. Plico pauses risky tool calls for your approval, and saves every step so runs survive a restart.";
 
 export const metadata: Metadata = {
   title: { absolute: title },

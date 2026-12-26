@@ -1,6 +1,7 @@
 import { llms, loader } from "fumadocs-core/source";
 import { lucideIconsPlugin } from "fumadocs-core/source/lucide-icons";
 import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
+import { applyMdxPreset } from "fumadocs-mdx/config";
 import { defineDocs } from "fumadocs-mdx/macro";
 import { toAgentMarkdown } from "./agent-markdown";
 import { docsRoute, getMarkdownUrl } from "./shared";
@@ -12,6 +13,10 @@ const docs = defineDocs({
     postprocess: {
       includeProcessedMarkdown: true,
     },
+    // the default themes' comments and parameters are too faint for AA contrast
+    mdxOptions: applyMdxPreset({
+      rehypeCodeOptions: { themes: { light: "github-light-default", dark: "github-dark-default" } },
+    }),
   },
   meta: {
     schema: metaSchema,

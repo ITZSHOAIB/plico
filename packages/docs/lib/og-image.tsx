@@ -1,43 +1,14 @@
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { Logo } from "./logo";
 import { appName } from "./shared";
 
 const size = { width: 1200, height: 630 };
-const accent = "#62bfa8";
-const deep = "#0f6e5c";
+const font = readFile(join(process.cwd(), "lib/archivo-700.ttf"));
 
-export function PlicoMark({ px }: { px: number }) {
-  return (
-    <div
-      style={{
-        display: "flex",
-        position: "relative",
-        alignItems: "center",
-        justifyContent: "center",
-        width: px,
-        height: px,
-        borderRadius: px * 0.23,
-        backgroundColor: deep,
-        color: "white",
-        fontSize: px * 0.62,
-        fontWeight: 700,
-      }}
-    >
-      P
-      <svg
-        width={px}
-        height={px}
-        viewBox="0 0 104 104"
-        style={{ position: "absolute", top: 0, left: 0 }}
-        role="presentation"
-      >
-        <path d="M67 11 93 37H73a6 6 0 0 1-6-6Z" fill={accent} />
-      </svg>
-    </div>
-  );
-}
-
-/** The 1200x630 social card shared by the homepage and every docs page. */
-export function ogImage(title: string, description?: string): ImageResponse {
+/** The 1200x630 social card of every docs page. The homepage has `public/media/share.png` */
+export async function ogImage(title: string, description?: string): Promise<ImageResponse> {
   const long = title.length > 28;
   return new ImageResponse(
     <div
@@ -46,29 +17,40 @@ export function ogImage(title: string, description?: string): ImageResponse {
         flexDirection: "column",
         width: "100%",
         height: "100%",
-        padding: "64px 72px",
-        color: "#e7ecea",
-        backgroundColor: "#0b0d0d",
-        backgroundImage: `radial-gradient(circle at 85% 0%, rgba(98,191,168,0.25), rgba(98,191,168,0) 60%)`,
-        borderBottom: `14px solid ${accent}`,
+        padding: "56px 64px",
+        color: "#effaf8",
+        backgroundColor: "#020406",
+        backgroundImage:
+          "radial-gradient(circle at 100% 0%, rgba(255,83,19,0.34), rgba(255,83,19,0) 42%), radial-gradient(circle at 0% 100%, rgba(125,255,224,0.16), rgba(125,255,224,0) 50%)",
+        fontFamily: "Archivo",
+        letterSpacing: "-0.03em",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        <PlicoMark px={64} />
-        <div style={{ fontSize: 40, fontWeight: 700 }}>{appName}</div>
+      <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 42 }}>
+        <Logo size={62} />
+        {appName}
       </div>
-      <div style={{ display: "flex", flexDirection: "column", marginTop: "auto" }}>
-        <div style={{ fontSize: long ? 68 : 88, fontWeight: 800, lineHeight: 1.05 }}>{title}</div>
-        {description ? (
-          <div style={{ fontSize: 34, color: "#a0aaa7", marginTop: 24, lineHeight: 1.3 }}>
-            {description}
-          </div>
-        ) : null}
+      <div style={{ display: "flex", marginTop: "auto", fontSize: long ? 76 : 100, lineHeight: 1 }}>
+        {title}
       </div>
-      <div style={{ display: "flex", marginTop: 40, fontSize: 26, color: accent }}>
+      {description ? (
+        <div
+          style={{
+            display: "flex",
+            marginTop: 26,
+            color: "#a7b8b7",
+            fontSize: 34,
+            letterSpacing: "-0.015em",
+            lineHeight: 1.3,
+          }}
+        >
+          {description}
+        </div>
+      ) : null}
+      <div style={{ display: "flex", marginTop: 38, fontSize: 28, color: "#7dffe0" }}>
         plico.sohab.dev
       </div>
     </div>,
-    size,
+    { ...size, fonts: [{ name: "Archivo", data: await font, weight: 700, style: "normal" }] },
   );
 }

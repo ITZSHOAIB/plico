@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
+import { CREATE } from "../lib/links";
 import { useTurns } from "../lib/use-turns";
 import { Copy } from "../ui/copy";
-import { CREATE } from "../ui/header";
 
 const PROMPT =
   "Build a support agent with Plico (https://plico.sohab.dev/llms.txt). It needs a lookup_order tool and an issue_refund tool that waits for human approval. Add evals for the approved, denied and held cases. Run plico validate and plico eval until they pass. No API key is needed.";

@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { Mark, REPO } from "./header";
+import { Logo } from "@/lib/logo";
+import { REPO } from "../lib/links";
 
 export function Footer() {
   return (
     <footer className="pl-footer">
       <p>
-        <Mark />
+        <Logo className="pl-logo" />
         Plico is open source under Apache-2.0, made by <a href="https://sohab.dev">Sohab Sk</a>.
       </p>
       <nav aria-label="More">

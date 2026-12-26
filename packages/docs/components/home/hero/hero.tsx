@@ -1,10 +1,10 @@
 "use client";
 import Link from "next/link";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { CREATE } from "../lib/links";
 import { usePlay } from "../lib/use-play";
 import { CodeView } from "../ui/code-view";
 import { Copy } from "../ui/copy";
-import { CREATE } from "../ui/header";
 import { decideBeats, type Gate, type HeroBeat, runBeats, showcase, signal } from "./beats";
 
 const GATE: Record<Gate, string> = {

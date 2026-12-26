@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { REPO } from "../ui/header";
+import { REPO } from "../lib/links";
 
 /** Checked against the npm release and the GitHub milestones. Update it with each release */
 const GROUPS: { title: string; state: "on" | "next" | "later"; items: [string, string?][] }[] = [
