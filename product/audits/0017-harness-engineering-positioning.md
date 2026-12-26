@@ -3,7 +3,9 @@
 **Date:** 2026-11-09
 **Question:** Is "harness engineering" a fair and useful way to market Plico? What would it claim, what can Plico back today, and what are the risks?
 **Status:** Proposed. Nothing here is decided and no site copy has changed. Every option under "Positioning options" is marked proposed.
-**Update 2026-11-13:** the headline recommendation is superseded. The tagline is now "Bring prompts and tools. Plico handles the harness.", because "agents from files" read as building agents from uploaded documents. The rest of the analysis stands.
+**Update 2026-12-26:** the tagline is now "Build AI agents. It's as simple as a few files."; see the PRD.
+
+**Update 2026-11-13:** the headline recommendation is superseded. The tagline became "Bring prompts and tools. Plico handles the harness.", because "agents from files" read as building agents from uploaded documents. The rest of the analysis stands.
 
 ## Summary
 

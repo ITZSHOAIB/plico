@@ -4,7 +4,7 @@ description: Runs survive a crash or restart. Recorded steps replay instead of r
 icon: History
 ---
 
-Plico runs every run with durable execution. Each model call and tool call is a **step** whose
+Every Plico run is durable. Each model call and tool call is a **step** whose
 result is recorded once. If the process dies, the run resumes from its recorded steps instead of
 starting over, and a run that waits for a person holds no process while it waits.
 

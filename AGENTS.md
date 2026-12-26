@@ -1,6 +1,8 @@
 # Plico Agent
 
-Plico is a TypeScript-first agent app kit: a folder of Markdown instructions, skills, TypeScript tools, config, evals, memory, and artifacts becomes a runnable, inspectable agent app.
+Plico is a TypeScript library for building AI agents with just a few files: instructions in Markdown, tools in TypeScript and one config file.
+
+The core message everywhere is "Build AI agents. It's as simple as a few files." Before you write public copy (website, docs, README, Studio, release posts), read "Core message" in `product/prds/plico-agent-app-kit-prd.md` and follow its rules.
 
 Keep the public mental model file-first and local-first. Do not let LangGraph, Mastra, OpenAI Agents SDK, or provider-specific shapes leak into the v1 project contract.
 

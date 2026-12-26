@@ -5,7 +5,7 @@ import { Logo } from "./logo";
 import { appName } from "./shared";
 
 const size = { width: 1200, height: 630 };
-const font = readFile(join(process.cwd(), "lib/archivo-700.ttf"));
+const font = readFile(join(process.cwd(), "lib/host-grotesk-640.ttf"));
 
 /** The 1200x630 social card of every docs page. The homepage has `public/media/share.png` */
 export async function ogImage(title: string, description?: string): Promise<ImageResponse> {
@@ -18,12 +18,10 @@ export async function ogImage(title: string, description?: string): Promise<Imag
         width: "100%",
         height: "100%",
         padding: "56px 64px",
-        color: "#effaf8",
-        backgroundColor: "#020406",
-        backgroundImage:
-          "radial-gradient(circle at 100% 0%, rgba(255,83,19,0.34), rgba(255,83,19,0) 42%), radial-gradient(circle at 0% 100%, rgba(125,255,224,0.16), rgba(125,255,224,0) 50%)",
-        fontFamily: "Archivo",
-        letterSpacing: "-0.03em",
+        color: "#ffffff",
+        backgroundColor: "#0b1412",
+        fontFamily: "Host Grotesk",
+        letterSpacing: "-0.045em",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 18, fontSize: 42 }}>
@@ -38,7 +36,7 @@ export async function ogImage(title: string, description?: string): Promise<Imag
           style={{
             display: "flex",
             marginTop: 26,
-            color: "#a7b8b7",
+            color: "#a3b5ae",
             fontSize: 34,
             letterSpacing: "-0.015em",
             lineHeight: 1.3,
@@ -47,10 +45,18 @@ export async function ogImage(title: string, description?: string): Promise<Imag
           {description}
         </div>
       ) : null}
-      <div style={{ display: "flex", marginTop: 38, fontSize: 28, color: "#7dffe0" }}>
+      <div
+        style={{
+          display: "flex",
+          marginTop: 38,
+          fontSize: 28,
+          color: "#7fdcc4",
+          letterSpacing: "-0.02em",
+        }}
+      >
         plico.sohab.dev
       </div>
     </div>,
-    { ...size, fonts: [{ name: "Archivo", data: await font, weight: 700, style: "normal" }] },
+    { ...size, fonts: [{ name: "Host Grotesk", data: await font, weight: 600, style: "normal" }] },
   );
 }

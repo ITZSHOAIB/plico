@@ -2,6 +2,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useTurns } from "../lib/use-turns";
+import { Panel } from "../ui/panel";
 import { HOSTS } from "./hosts";
 
 const PEOPLE = [
@@ -24,18 +25,16 @@ export function Backend({ code }: { code: ReactNode[] }) {
   return (
     <section ref={people.ref} className="pl-s pl-backend" aria-labelledby="backend">
       <div className="pl-text">
-        <h2 id="backend" data-light="text">
-          Put it behind your own login.
-        </h2>
+        <h2 id="backend">Import it into your own app.</h2>
         <p>
           Plico is a library your Node server imports. You keep the users and the login. Plico shows
           each person only their own runs. Read the user from your session. If there is none, throw,
           and Plico refuses the request. <Link href="/docs/backend">Use it from your backend</Link>
         </p>
       </div>
-      <div className="pl-doors">
+      <Panel tone={who ? "done" : "work"} from="[aria-pressed='true']" className="pl-doors">
         <fieldset {...people.timer}>
-          <legend>Who is asking?</legend>
+          <legend>Who is logged in?</legend>
           {PEOPLE.map((person, i) => (
             <button
               key={person.name}
@@ -46,15 +45,8 @@ export function Backend({ code }: { code: ReactNode[] }) {
               {person.name}
             </button>
           ))}
-          <i key={who} className="pl-link" data-light="beam" data-fill="1" />
         </fieldset>
-        <div>
-          <div className="pl-ring" data-light="ring" data-on="1">
-            <p>Your login</p>
-          </div>
-          <i key={who} className="pl-link" data-light="beam" data-fill="1" />
-        </div>
-        <div className="pl-runs" data-light="shell" aria-live={people.live}>
+        <div className="pl-agent pl-runs" aria-live={people.live}>
           <h3>{name} sees</h3>
           <ul key={name}>
             {runs.map(([run, status]) => (
@@ -64,9 +56,9 @@ export function Backend({ code }: { code: ReactNode[] }) {
             ))}
           </ul>
         </div>
-      </div>
+      </Panel>
       <div className="pl-host" ref={hosts.ref as React.RefObject<HTMLDivElement | null>}>
-        <fieldset {...hosts.timer}>
+        <fieldset className="pl-tabs" {...hosts.timer}>
           <legend className="sr-only">Server framework</legend>
           {HOSTS.map(({ label }, i) => (
             <button

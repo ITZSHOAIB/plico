@@ -1,9 +1,9 @@
 <div align="center">
 
-<img src=".github/assets/banner.svg" alt="Plico: build an agent from files. It asks before it acts." />
+<img src=".github/assets/banner.svg" alt="Plico: build AI agents. It's as simple as a few files." />
 
-**A TypeScript framework for AI agents.** Write instructions in Markdown and tools in TypeScript,
-and get an agent you can run, inspect, approve and replay.
+**A TypeScript library for building AI agents.** Write the instructions in Markdown and the tools in
+TypeScript, and add one config file. Approvals, saved history and tests are built in.
 
 [![npm](https://img.shields.io/npm/v/@plico-ai/cli?color=0f6e5c&label=npm)](https://www.npmjs.com/package/@plico-ai/cli)
 [![CI](https://img.shields.io/github/actions/workflow/status/ITZSHOAIB/plico/ci.yml?branch=main&color=0f6e5c)](https://github.com/ITZSHOAIB/plico/actions/workflows/ci.yml)

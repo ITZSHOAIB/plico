@@ -1,0 +1,235 @@
+/* a file */
+.pl-sheet {
+  background: var(--sheet);
+  color: var(--ink);
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+.pl-sheet header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pl-sheet header code {
+  font-size: 13.5px;
+  letter-spacing: -0.03em;
+}
+.pl-sheet header small {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.pl-sheet header svg {
+  width: 14px;
+  flex: none;
+  fill: var(--tint);
+  stroke: var(--on);
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+.pl-sheet header svg path + path {
+  fill: none;
+}
+.pl-sheet > pre {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--code);
+  white-space: pre;
+}
+.pl-value {
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: var(--tint);
+  color: var(--ink);
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    box-shadow 0.2s,
+    scale 0.3s var(--spring);
+}
+.pl-value:hover {
+  box-shadow: 0 0 0 2px var(--on);
+}
+.pl-value:active {
+  scale: 0.9;
+}
+.pl-value[data-typing]::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin: 0 -2px -0.2em 0;
+  background: var(--on);
+}
+/* the agent */
+.pl-agent {
+  position: relative;
+  background: var(--win);
+  color: var(--win-ink);
+  border-radius: 22px;
+  padding: 18px;
+}
+.plico-home .pl-agent small {
+  color: var(--win-soft);
+}
+.pl-agent header {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  line-height: 1.12;
+}
+.pl-agent header > span:last-child {
+  display: grid;
+}
+.pl-agent header small {
+  font-size: 14px;
+}
+.pl-agent header b {
+  font-size: 24px;
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  animation: pl-rise 0.35s var(--ease);
+}
+.pl-agent :is(header, .pl-thinks)[data-lit] b {
+  text-decoration: underline;
+  text-decoration-color: #38a88d;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+.pl-face {
+  --x: 0px;
+  --y: 0px;
+  --size: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--size) * 0.19);
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 31%;
+  background: #62bfa8;
+  transition:
+    filter 0.4s,
+    background 0.3s,
+    scale 0.45s var(--spring),
+    rotate 0.45s var(--spring);
+}
+.pl-face i {
+  width: calc(var(--size) * 0.12);
+  height: calc(var(--size) * 0.29);
+  border-radius: 9px;
+  background: #04211a;
+  transform: translate(var(--x), var(--y));
+  transition: height 0.3s var(--spring);
+  animation: pl-blink 4.6s infinite;
+}
+@keyframes pl-blink {
+  0%,
+  94%,
+  100% {
+    scale: 1;
+  }
+  97% {
+    scale: 1 0.1;
+  }
+}
+.pl-face[data-mood="asleep"] {
+  filter: grayscale(1);
+  scale: 0.88;
+}
+.pl-face[data-mood="asleep"] i {
+  height: 3px;
+  animation: none;
+}
+.pl-face[data-mood="listen"] {
+  scale: 1.1;
+}
+.pl-face[data-mood="think"] i {
+  --y: calc(var(--size) * -0.1);
+}
+.pl-face[data-mood="wait"] {
+  background: var(--wait);
+  rotate: -7deg;
+  scale: 1.07;
+}
+.pl-face[data-mood="done"] {
+  animation: pl-joy 0.6s var(--ease);
+}
+.pl-face[data-mood="done"] i {
+  height: calc(var(--size) * 0.17);
+  border-radius: 9px 9px 2px 2px;
+}
+@keyframes pl-joy {
+  40% {
+    translate: 0 -11px;
+  }
+}
+.pl-asked {
+  width: fit-content;
+  max-width: 90%;
+  margin-left: auto;
+  padding: 9px 15px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--win-line);
+}
+.pl-big {
+  font-size: 24px;
+  font-weight: 580;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+@media (max-width: 374px) {
+  .pl-sheet header code {
+    font-size: 11.5px;
+  }
+  .pl-sheet header small {
+    font-size: 13px;
+  }
+  .pl-sheet > pre {
+    font-size: 11.5px;
+  }
+}
+@media (min-width: 900px) {
+  .pl-sheet {
+    border-radius: 24px;
+    padding: 20px 28px;
+  }
+  .pl-sheet header code {
+    font-size: 16.5px;
+  }
+  .pl-sheet header small {
+    font-size: 18px;
+  }
+  .pl-sheet > pre {
+    font-size: 16px;
+  }
+  .pl-agent {
+    border-radius: 28px;
+    padding: 28px 32px;
+  }
+  .pl-agent header {
+    gap: 18px;
+  }
+  .pl-agent header b {
+    font-size: 34px;
+  }
+  .pl-agent header small {
+    font-size: 17px;
+  }
+  .pl-face {
+    --size: 70px;
+  }
+  .pl-asked {
+    font-size: 19px;
+  }
+  .pl-big {
+    font-size: 36px;
+  }
+}

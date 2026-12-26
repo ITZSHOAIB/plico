@@ -1,60 +1,68 @@
 import { describe, expect, it } from "vitest";
-import { buildBeats, decideBeats, runBeats, showcase, signal } from "./beats";
-import { lineOf, SOURCES } from "./files";
+import { approve, type HeroBeat, rewrite, START, showcase, talk, wake } from "./beats";
+import { JOBS, MODELS, turn, written } from "./setup";
 
 const end = <T>(list: T[]) => list[list.length - 1];
+const time = (list: HeroBeat[]) => list.reduce((sum, { hold = 0 }) => sum + hold, 0);
 
-describe("the opening simulation", () => {
-  it("asks the visitor within six seconds", () => {
-    const beats = showcase(0);
-    expect(end(beats).gate).toBe("ask");
-    expect(beats.reduce((sum, b) => sum + (b.hold ?? 0), 0)).toBeLessThan(6000);
+describe("the opening", () => {
+  it("has an awake agent within three seconds and stops to ask within six", () => {
+    const beats = wake();
+    expect(
+      time(
+        beats.slice(
+          0,
+          beats.findIndex((b) => b.awake === 3),
+        ),
+      ),
+    ).toBeLessThan(3000);
+    expect(end(beats).step).toBe("wait");
+    expect(time(beats.slice(0, -1))).toBeLessThan(6000);
   });
 
-  it("writes two files, runs them, then stops at the visitor halfway", () => {
-    const beats = buildBeats();
-    expect(beats.slice(0, 2).map((b) => b.file)).toEqual(["agent", "tool"]);
-    expect(end(beats)).toMatchObject({ at: 0.5, gate: "ask" });
-    expect(end(beats).hold).toBeUndefined();
+  it("asks when approval is on, and never when it is off", () => {
+    expect(end(talk(START)).step).toBe("wait");
+    const free = talk({ ...START, asks: false });
+    expect(free.some((b) => b.step === "wait")).toBe(false);
+    expect(end(free).step).toBe("done");
   });
 
-  it("points at the approval line before it runs", () => {
-    expect(runBeats(true)[0].line).toBe(lineOf("asks", "approval:"));
-    expect(lineOf("asks", "approval:")).toBeGreaterThan(0);
+  it("is only done after a yes", () => {
+    expect(talk(START).some((b) => b.step === "done")).toBe(false);
+    expect(end(approve(START)).step).toBe("done");
   });
 
-  it("reaches the refund after a yes, and never after a no", () => {
-    expect(end(decideBeats(true)).at).toBe(1);
-    for (const beat of decideBeats(false)) expect(beat.at).toBeLessThanOrEqual(0.5);
+  it("rewrites one value, and the agent changes when the word is finished", () => {
+    const beats = rewrite(START, { asks: false });
+    expect(beats.map((b) => b.typing?.text)).toEqual(
+      expect.arrayContaining(["true", "t", "", "f", "false"]),
+    );
+    expect(beats.filter((b) => !b.setup.asks)).toEqual([end(beats)]);
+    expect(beats.every((b) => b.lit === 2)).toBe(true);
   });
 
-  it("runs to the end without asking when approval is off", () => {
-    const beats = runBeats(false);
-    expect(beats.some((b) => b.gate === "ask")).toBe(false);
-    expect(end(beats).at).toBe(1);
+  it("shows a run that asks nobody straight after the first yes", () => {
+    expect(end(showcase(1)).step).toBe("done");
+    expect(end(showcase(2))).toMatchObject({ step: "done", setup: { asks: false } });
   });
 
-  it("changes one line between asking and acting", () => {
-    const acts = SOURCES.acts.split("\n");
-    expect(SOURCES.asks.split("\n").filter((line, i) => line !== acts[i])).toHaveLength(1);
+  it("shows every job and model, then ends where it began", () => {
+    const setups = Array.from({ length: 15 }, (_, i) => end(showcase(i)).setup);
+    expect(new Set(setups.map((s) => s.job)).size).toBe(JOBS.length);
+    expect(new Set(setups.map((s) => s.model)).size).toBe(MODELS.length);
+    for (let i = 1; i < 40; i++) {
+      const before = end(showcase(i - 1)).setup;
+      expect(showcase(i)[0].setup).toEqual(before);
+    }
   });
 
-  it("only waits for the visitor at the end of a play", () => {
-    for (const beats of [buildBeats(), runBeats(true), runBeats(false), decideBeats(true)])
-      expect(beats.slice(0, -1).every((b) => b.hold)).toBe(true);
-  });
-
-  it("shows a yes, a no and a run without approval, then starts over", () => {
-    const ends = [1, 3, 4].map((round) => end(showcase(round)));
-    expect(ends.map((b) => b.at)).toEqual([1, 0.5, 1]);
-    expect(ends.map((b) => b.gate)).toEqual(["yes", "no", "none"]);
-    expect(showcase(4).every((b) => b.free)).toBe(true);
-    expect(showcase(5)).toEqual(showcase(0));
-  });
-
-  it("is a flat line ahead of the run", () => {
-    const half = signal(0.5).split(",").map(Number);
-    expect(Math.min(...half.slice(0, 16))).toBeGreaterThan(0.3);
-    expect(Math.max(...half.slice(17))).toBeLessThan(0.1);
+  it("gives a visitor every option in turn", () => {
+    let setup = START;
+    const seen = JOBS.map(() => {
+      setup = turn(setup, "job");
+      return written(setup, "job");
+    });
+    expect(new Set(seen).size).toBe(JOBS.length);
+    expect(setup).toEqual(START);
   });
 });

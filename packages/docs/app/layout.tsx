@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: "Plico docs", template: "%s | Plico" },
   description:
-    "Plico is a TypeScript-first agent app kit: a folder of Markdown and TypeScript becomes a runnable, inspectable agent app.",
+    "A TypeScript library for building AI agents with just a few files: instructions in Markdown, tools in TypeScript.",
   // Next adds app/favicon.ico itself; listing icons here replaces the app/icon.svg convention.
   icons: { icon: { url: "/icon.svg", type: "image/svg+xml" }, apple: "/apple-icon.png" },
   openGraph: { siteName: appName, locale: "en_US", images: homeImageUrl },

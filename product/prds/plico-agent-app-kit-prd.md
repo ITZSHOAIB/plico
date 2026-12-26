@@ -21,11 +21,23 @@ The user needs a framework that lets a web developer turn a small folder of Mark
 
 Plico will be an open-source, local-first agent app kit for web developers.
 
-The product promise is:
+### Core message (2026-12-26)
 
-> Plico turns a folder of agent files into a runnable agent API, local Studio, persisted chat system, artifact workspace, and embeddable frontend UI.
+> Build AI agents. It's as simple as a few files.
 
-Plico should not position itself as a generic agent SDK. It should position itself as a developer workbench and app kit for file-based agents.
+Plico is a TypeScript library that makes AI agents easy to create: the developer manages a few files, with instructions in Markdown, tools in TypeScript and one config file. This is the core of Plico everywhere: the website, docs, README, Studio, release posts and product decisions. It replaces the earlier promise and taglines.
+
+Rules for everything we publish:
+
+1. **Lead with the few files.** Show the folder, then the working agent.
+2. **Growing stays simple.** Each new ability is one more file or one more line, such as a skill, a test, a second agent or an approval.
+3. **The rest is built in.** Approvals, saved runs, Studio and the event log support the message. They are never the headline.
+4. **Say what the developer does.** Plico is a library inside their app, so do not write that Plico runs, hosts or handles the agent for them.
+5. **Show the files.** "Files" alone can read as uploaded documents, so put real file names or code beside the message.
+
+Use the same test for features: a new ability that needs more than a file or a few lines from the developer needs a strong reason.
+
+Plico should not position itself as a generic agent SDK.
 
 The first product experience should be:
 
@@ -232,7 +244,7 @@ The long-term picture is a Vite-like experience for agents: a folder in Git is t
 
 ## Further Notes
 
-- Plico is the selected working name. The tagline, chosen 2026-12-26, is "Build an agent from files. It asks before it acts." It replaced "Bring prompts and tools. Plico handles the harness." (2026-11-13), because "harness" meant little to new visitors. Earlier directions ("agents from files", "your agent is a folder of files") read as if Plico built agents from uploaded documents.
+- Plico is the selected working name. The tagline, chosen 2026-12-26, is "Build AI agents. It's as simple as a few files."; see Core message above. It replaced "Bring prompts and tools. Plico handles the harness." (2026-11-13). Earlier directions ("agents from files", "your agent is a folder of files") read as if Plico built agents from uploaded documents, which is why rule 5 exists.
 - The name was chosen because it is short, memorable, developer-tool-friendly, and can carry the metaphor of folding project files into a runnable agent.
 - Package naming should likely follow a scoped namespace such as core, CLI, React, and Studio packages.
 - The strongest reason to build Plico is not the agent runtime alone. The strongest reason is the complete lifecycle from file-based authoring to local inspection, artifacts, persistence, API, frontend integration, evals, and deployment readiness.

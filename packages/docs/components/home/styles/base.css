@@ -1,93 +1,171 @@
 .plico-home {
-  --bg: #e6ebee;
-  --ink: #071513;
-  --soft: #3b4c4a;
-  --glass: #f8fbfb;
-  --line: #07151330;
-  --on: #00705a;
-  --tint: #d0eae3;
-  --hot: #ff5313;
-  --hot-ink: #ad3000;
-  --hot-tint: #ffe1d4;
-  --film: conic-gradient(
-    from 200deg,
-    #dfe8f4,
-    #9fd9d2,
-    #b9b4f2,
-    #f3cfe0,
-    #cfe6ff,
-    #a9e4d4,
-    #dfe8f4
-  );
-  --glow: #ffffff;
-  --dot: "Doto Variable", var(--font-mono);
+  --bg: #f1f4f3;
+  --ink: #0a1613;
+  --soft: #475751;
+  --line: #cbd5d1;
+  --on: #0b6452;
+  --tint: #c4ebdf;
+  --sheet: #fff;
+  --code: #33423d;
+  --win: #0b1412;
+  --win-ink: #eef6f3;
+  --win-soft: #a3b5ae;
+  --win-line: #22302c;
+  /* what the agent is doing. Orange only ever means that it waits for a person */
+  --work: #0f6e5c;
+  --wait: #ff5a1f;
+  --done: #7fdcc4;
+  --off: #10181f;
+  --fail: #b3223c;
+  --ease: cubic-bezier(0.2, 0.9, 0.2, 1);
+  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
   color-scheme: light;
   position: relative;
   overflow: clip;
   background: var(--bg);
   color: var(--ink);
   font:
-    450 16px / 1.45 "Archivo Variable",
+    450 17px / 1.45 "Host Grotesk Variable",
     var(--font-sans);
 }
 .dark .plico-home {
-  --bg: #020406;
-  --ink: #effaf8;
-  --soft: #a7b8b7;
-  --glass: #070d11;
-  --line: #cfe9ff2e;
-  --on: #7dffe0;
-  --tint: #0b2a27;
-  --hot-ink: #ff9a66;
-  --hot-tint: #351304;
-  --film: conic-gradient(
-    from 200deg,
-    #0d2f3a,
-    #1fae9d,
-    #2c3a9c,
-    #7a3f8f,
-    #15486e,
-    #2fd3bb,
-    #0d2f3a
-  );
-  --glow: #0a2430;
+  --bg: #080d0c;
+  --ink: #edf5f2;
+  --soft: #9aaca5;
+  --line: #2a3733;
+  --on: #7fdcc4;
+  --tint: #1c5245;
+  --sheet: #18211e;
+  --code: #c2d0ca;
+  --win: #081411;
+  --win-line: #20302b;
+  --work: #0f5f50;
+  --off: #1a242d;
   color-scheme: dark;
 }
-.pl-light {
-  position: absolute;
-  inset: 0 0 auto;
-  width: 100%;
-  height: 0;
-  pointer-events: none;
-}
-.plico-home > :not(.pl-light) {
-  position: relative;
-}
 .plico-home main {
-  padding: 0 14px;
   max-width: 1440px;
   margin: auto;
+  padding: 0 16px;
+}
+.plico-home :is(h1, h2) {
+  font-weight: 640;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.plico-home h1 {
+  font-size: clamp(34px, 9.6vw, 42px);
+}
+.plico-home h2 {
+  font-size: clamp(37px, 5.4vw, 80px);
+}
+.plico-home :is(code, pre) {
+  font-family: var(--font-mono);
 }
 .plico-home code {
   font-size: 0.92em;
-}
-.plico-home :focus-visible {
-  outline: 2px solid var(--on);
-  outline-offset: 3px;
 }
 .plico-home small {
   font-size: inherit;
   font-weight: 450;
   color: var(--soft);
 }
+.plico-home :focus-visible {
+  outline: 3px solid var(--on);
+  outline-offset: 3px;
+}
+.plico-home [tabindex="-1"]:focus {
+  outline: 0;
+}
+.pl-s {
+  padding: 60px 0;
+}
+.pl-text {
+  max-width: 43em;
+}
+.pl-text p {
+  margin-top: 16px;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+.pl-text a,
+.pl-says a,
+.pl-status a,
+.pl-prompt a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--on);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+:is(.pl-text, .pl-status, .pl-prompt) a:hover {
+  color: var(--on);
+}
+/* everything that takes turns keeps its place, so the page never jumps */
+.pl-stack {
+  display: grid;
+}
+.pl-stack > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.pl-stack > :not(.pl-waves) {
+  transition:
+    opacity 0.3s,
+    visibility 0.3s,
+    translate 0.5s var(--ease);
+}
+.pl-stack > [data-off] {
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 14px;
+}
+.pl-code {
+  font: 450 13px / 1.65 var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pl-code code {
+  display: flex;
+  flex-direction: column;
+  font-size: inherit;
+}
+.pl-code .line {
+  min-height: 1.65em;
+  padding: 0 8px;
+  border-radius: 6px;
+}
+.pl-code span {
+  color: var(--shiki-light);
+}
+.dark .pl-code span {
+  color: var(--shiki-dark);
+}
+.pl-view {
+  position: relative;
+  overflow: auto;
+  height: 100%;
+  scrollbar-width: thin;
+}
+.pl-at {
+  background: var(--tint);
+}
+.pl-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+}
 .pl-header {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   max-width: 1440px;
   margin: auto;
-  padding: 4px 6px 4px 14px;
-  font-weight: 600;
+  padding: 6px 6px 6px 16px;
+  font-weight: 580;
 }
 .pl-brand {
   display: flex;
@@ -95,10 +173,12 @@
   gap: 9px;
   min-height: 44px;
   margin-right: auto;
-  font-size: 20px;
+  font-size: 21px;
+  font-weight: 640;
+  letter-spacing: -0.03em;
 }
 .pl-logo {
-  width: 26px;
+  width: 27px;
   flex: none;
 }
 .pl-header nav {
@@ -118,6 +198,10 @@
 }
 .pl-header svg:not(.pl-logo) {
   width: 19px;
+  transition: scale 0.4s var(--spring);
+}
+.pl-header button:hover svg {
+  scale: 1.18;
 }
 .pl-header :is(a, button):hover {
   color: var(--on);
@@ -127,267 +211,27 @@
 html:not(.dark) .pl-when-dark {
   display: none;
 }
-.pl-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  min-height: 46px;
-  padding: 0 20px;
-  background: var(--line);
-  font-weight: 650;
-  white-space: nowrap;
-  cursor: pointer;
-  /* two opposite corners cut, on every control */
-  --cut: 11px;
-  clip-path: polygon(
-    var(--cut) 0,
-    100% 0,
-    100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%,
-    0 100%,
-    0 var(--cut)
-  );
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-.pl-btn:hover {
-  background: color-mix(in srgb, var(--on) 34%, var(--bg));
-}
-.pl-btn:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 3px var(--ink);
-}
-.pl-btn-main {
-  background: var(--ink);
-  color: var(--bg);
-}
-.pl-btn-main:hover {
-  background: var(--on);
-}
-.pl-btn-main:focus-visible {
-  box-shadow: inset 0 0 0 3px var(--hot);
-}
-.pl-btn code {
-  font-weight: 550;
-}
-.pl-btn-hot {
-  background: var(--hot);
-  color: #180500;
-}
-.pl-btn-hot:hover {
-  background: #ff8452;
-}
-.pl-switch,
-.pl-quiet {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 14px;
-  font-weight: 620;
-  cursor: pointer;
-}
-.pl-quiet {
-  color: var(--soft);
-}
-:is(.pl-switch, .pl-quiet):hover {
-  color: var(--on);
-}
-.pl-switch i {
-  position: relative;
-  width: 44px;
-  height: 24px;
-  background: var(--soft);
-  clip-path: polygon(7px 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%, 0 7px);
-  transition: background 0.2s;
-}
-.pl-switch i::after {
-  content: "";
-  position: absolute;
-  inset: 4px auto 4px 4px;
-  width: 16px;
-  background: var(--bg);
-  clip-path: inherit;
-  transition: transform 0.25s;
-}
-.pl-switch[aria-checked="true"] i {
-  background: var(--hot);
-}
-.pl-switch[aria-checked="true"] i::after {
-  transform: translateX(20px);
-}
-.pl-code {
-  font: 450 12px / 1.55 var(--font-mono);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.pl-code code {
-  display: flex;
-  flex-direction: column;
-}
-.pl-code .line {
-  display: block;
-  min-height: 1.55em;
-  padding: 0 14px;
-}
-.pl-code span {
-  color: var(--shiki-light);
-}
-.dark .pl-code span {
-  color: var(--shiki-dark);
-}
-.pl-view {
-  position: relative;
-  overflow: auto;
-  height: 100%;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
-}
-.pl-view:focus-visible {
-  outline-offset: -3px;
-}
-.pl-at {
-  background: var(--tint);
-  box-shadow: inset 3px 0 var(--on);
-}
-[data-hot] > .pl-code .pl-at {
-  background: var(--hot-tint);
-  box-shadow: inset 3px 0 var(--hot);
-}
-.pl-view[data-typing] .line {
-  animation: pl-type 0.13s steps(12) calc(var(--i) * 0.13s) both;
-}
-.pl-view[data-paused] .line {
-  animation-play-state: paused;
-}
-@keyframes pl-type {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-/* until the light is on, or where it cannot run, marks are plain outlines */
-.plico-home:not(.pl-lit) :is([data-light="shell"], [data-light="ring"]:not([data-on="0"])) {
-  outline: 2px solid var(--line);
-  outline-offset: 4px;
-}
-/* headings are formed by the light, then the real text takes over */
-.plico-home :is(h1, h2)[data-light] {
-  transition: opacity 0.45s;
-}
-.plico-home h1[data-light]:not([data-formed], [data-forming]) {
-  animation: pl-arrive 0.7s 2.1s both;
-}
-.plico-home [data-forming] {
-  opacity: 0;
-}
-.plico-home [data-forming="dim"] {
-  opacity: 0.07;
-}
-.plico-home [data-forming="over"] {
-  opacity: 1;
-}
-@keyframes pl-arrive {
-  from {
-    opacity: 0.07;
-  }
-}
-/* everything that takes turns keeps its place, so the page never jumps */
-.pl-stack {
-  display: grid;
-}
-.pl-stack > * {
-  grid-area: 1 / 1;
-  min-width: 0;
-  transition:
-    opacity 0.45s,
-    visibility 0.45s;
-}
-.pl-stack > [data-off] {
-  opacity: 0;
-  visibility: hidden;
-}
-fieldset [aria-pressed] {
-  position: relative;
-}
-[data-auto] [aria-pressed="true"]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 2px;
-  height: 3px;
-  background: var(--on);
-  transform-origin: left;
-  animation: pl-turn var(--turn) linear both;
-}
-[data-auto="held"] [aria-pressed="true"]::after {
-  animation-play-state: paused;
-}
-@keyframes pl-turn {
-  from {
-    transform: scaleX(0);
-  }
-}
-.pl-btn[data-press] {
-  animation: pl-press 0.8s cubic-bezier(0.3, 0, 0.2, 1);
-}
-@keyframes pl-press {
-  45% {
-    transform: scale(0.88);
-    filter: brightness(1.5);
-  }
-}
-.pl-burst {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  pointer-events: none;
-}
-/* on a phone the header stays, and the pause button with it, so it never covers the page */
-.plico-home > .pl-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  width: 100%;
-  background: var(--bg);
-}
 html:has(.plico-home) {
-  scroll-padding-top: 64px;
+  scroll-padding-top: 72px;
 }
 @media (max-width: 374px) {
   .pl-from-phone {
     display: none;
   }
 }
-@media (min-width: 700px) {
+@media (min-width: 900px) {
   .plico-home main {
     padding: 0 40px;
   }
-  .plico-home > .pl-header {
-    position: relative;
-    z-index: 20;
-    padding: 10px 28px 10px 40px;
-    background: none;
+  .pl-s {
+    padding: 100px 0;
   }
-  .pl-header .pl-pause {
-    position: fixed;
-    right: 14px;
-    bottom: 14px;
-    background: color-mix(in srgb, var(--soft) 32%, var(--bg));
-    clip-path: polygon(
-      11px 0,
-      100% 0,
-      100% calc(100% - 11px),
-      calc(100% - 11px) 100%,
-      0 100%,
-      0 11px
-    );
+  .pl-text p {
+    font-size: 20px;
+    margin-top: 22px;
   }
-  .pl-brand {
-    font-size: 23px;
+  .pl-header {
+    padding: 8px 28px 8px 40px;
   }
   .pl-header nav {
     gap: 28px;
