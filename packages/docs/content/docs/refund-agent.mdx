@@ -116,16 +116,15 @@ Three cases cover the approval path. See [Evals](/docs/evals) for the format.
       "result": { "status": "refunded" } },
     { "type": "approval.decide", "approved": false }
   ],
-  "expect": { "status": "failed" }
+  "expect": { "status": "failed", "denied": "issue_refund" }
 }
 ```
 
-The case format has no check for a denial, so `refund-denied` alone does not prove one. `status:
-failed` also passes when the script itself fails. If `issue_refund` has no approval gate, the case
-still passes, with `script step 2 approval.decide must follow a tool.call that needs approval.`
-under it. The other two cases catch a missing gate: `refund-approved` fails instead of completing,
-and `refund-held` completes instead of waiting. To confirm the denial, read the line under
-`refund-denied` in the results below: it says `Approval for issue_refund was denied.`
+`denied` passes only when Plico recorded a decision that denied `issue_refund`. Keep it next to
+`status: failed`, which also passes when the script itself fails: without an approval gate, step 2
+has nothing to decide and the run fails. All three cases catch a missing gate. `refund-approved`
+fails instead of completing, `refund-held` completes instead of waiting, and `refund-denied` reports
+`Tool "issue_refund" was not denied by an approval decision.`
 
 ## Check it
 
