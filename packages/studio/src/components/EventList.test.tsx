@@ -48,3 +48,31 @@ it("groups a run of streamed text chunks into one row", () => {
   expect(rows[0]?.textContent).toContain("3 chunks");
   expect(rows[0]?.textContent).toContain("Hello streamed world");
 });
+
+it("shows what a compaction replaced and how many tokens it saved", () => {
+  const compacted = (sequence: number, payload: object): PlicoEvent =>
+    ({
+      schemaVersion: 1,
+      streamType: "run",
+      streamId: "run-1",
+      runId: "run-1",
+      id: `evt-${sequence}`,
+      sequence,
+      timestamp: "2026-01-01T00:00:00.000Z",
+      type: "context.compacted",
+      payload: { tokensBefore: 9000, tokensAfter: 1200, contextWindow: 10000, ...payload },
+    }) as PlicoEvent;
+  render(
+    <EventList
+      events={[
+        compacted(1, { kind: "tool-results", toolCallIds: ["c0", "c1"] }),
+        compacted(2, { kind: "summary", threadMessages: 6, summary: "Earlier notes" }),
+      ]}
+    />,
+  );
+  const [cleared, summarized] = screen.getAllByRole("button");
+  expect(cleared?.textContent).toContain("Cleared 2 tool results · 9000 → 1200 tokens");
+  expect(summarized?.textContent).toContain("Summarized 6 earlier messages · 9000 → 1200 tokens");
+  fireEvent.click(summarized as HTMLElement);
+  expect(screen.getByText(/Earlier notes/)).toBeTruthy();
+});

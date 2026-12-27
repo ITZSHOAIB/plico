@@ -1,32 +1,31 @@
 import { useEffect, useState } from "react";
 import { fetchEvents } from "../api";
-import type { ThreadMessage } from "../types";
-import { sumUsage, type TokenUsage } from "../usage";
+import type { PlicoEvent, ThreadMessage } from "../types";
 
 /**
- * Input and output tokens across every run in a thread. It reads each run's events again when the
- * set of runs changes or a reply finishes, so the total follows the conversation.
+ * The events of every run in a thread, for its token total and compactions. It reads each run's
+ * events again when the set of runs changes or a reply finishes, so both follow the conversation.
  */
-export function useThreadUsage(
+export function useThreadEvents(
   threadId: string | undefined,
   messages: readonly ThreadMessage[],
   running: boolean,
-): TokenUsage | null {
-  const [usage, setUsage] = useState<TokenUsage | null>(null);
+): PlicoEvent[] | null {
+  const [events, setEvents] = useState<PlicoEvent[] | null>(null);
   const runIds = [...new Set(messages.map((message) => message.runId).filter(Boolean))].join(",");
 
   useEffect(() => {
     let current = true;
     if (!threadId || !runIds || running) {
-      if (!runIds) setUsage(null);
+      if (!runIds) setEvents(null);
       return;
     }
     Promise.all(runIds.split(",").map((runId) => fetchEvents(runId))).then(
       (lists) => {
-        if (current) setUsage(sumUsage(lists.flat()));
+        if (current) setEvents(lists.flat());
       },
       () => {
-        if (current) setUsage(null);
+        if (current) setEvents(null);
       },
     );
     return () => {
@@ -34,5 +33,5 @@ export function useThreadUsage(
     };
   }, [threadId, runIds, running]);
 
-  return usage;
+  return events;
 }

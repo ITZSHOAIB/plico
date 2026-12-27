@@ -55,7 +55,7 @@ version of the saved event, not of the HTTP API. The types are in `@plico-ai/con
 | `run.waiting` | The run is parked on a decision. A parent waiting on a child's decision carries the child's `runId`. |
 | `run.completed` | The run finished, with its final text `output` and optional validated JSON `structuredOutput`. |
 | `run.cancelled` | The run was cancelled. |
-| `run.error` | Something went wrong, with its phase and a message. |
+| `run.error` | Something went wrong, with its phase and a message. Phase `budget` means the run passed `limits`; see [Budgets](/docs/compaction#budgets). |
 | `run.failed` | The run ended in failure. Follows `run.error`. |
 
 Not every run writes every type. A dry run has no `model.*` events, and a run with no tools has no

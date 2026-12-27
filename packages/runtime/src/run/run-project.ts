@@ -22,6 +22,7 @@ import { InMemoryEventLog } from "../events.js";
 import type { RunProjectOptions, RunResult } from "../types/index.js";
 import { executeAgent } from "./agents/run-agent.js";
 import { observe, type RunTree } from "./agents/tree.js";
+import { timedContext } from "./budget.js";
 import { finalizeRun } from "./finalize.js";
 import { ignoredWhenPinned } from "./pinned-instructions.js";
 import type { RunInput } from "./run-input.js";
@@ -164,12 +165,13 @@ export async function runLoop(
       agents: new Map((await readAgents(project.root)).agents.map((agent) => [agent.id, agent])),
       observed,
     };
+    const timed = timedContext(ctx, project.config.limits, observed);
     const selected =
       target.kind === "resolved" ? target.run : { kind: "agent" as const, id: MAIN_AGENT_ID };
     const output =
       selected.kind === "workflow"
-        ? await runWorkflow(ctx, tree, selected.id, events)
-        : await executeAgent(ctx, span, tree, rootAgent(tree, selected.id), events, {
+        ? await runWorkflow(timed, tree, selected.id, events)
+        : await executeAgent(timed, span, tree, rootAgent(tree, selected.id), events, {
             message: input.message,
             history: input.history,
             script: input.script,

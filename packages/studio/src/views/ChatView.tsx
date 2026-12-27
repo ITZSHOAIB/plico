@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { fetchRun, requestRunCancellation } from "../api";
+import { threadCompactions } from "../compactions";
 import { ChatComposer } from "../components/chat/ChatComposer";
 import { ChatEmpty } from "../components/chat/ChatEmpty";
 import { ChatAnnouncer, ChatHeader } from "../components/chat/ChatHeader";
@@ -10,10 +11,10 @@ import { threadLabel } from "../components/chat/threadLabel";
 import { formatMetadata } from "../format-metadata";
 import { useChat } from "../hooks/useChat";
 import { type RunInspector, useRunInspector } from "../hooks/useRunInspector";
-import { useThreadUsage } from "../hooks/useThreadUsage";
+import { useThreadEvents } from "../hooks/useThreadEvents";
 import type { PlicoEvent } from "../types";
 import { Notice } from "../ui/Page";
-import { formatUsage } from "../usage";
+import { formatUsage, sumUsage } from "../usage";
 
 function liveText(events: PlicoEvent[]): string {
   const turns = new Map<number, { attempt: string; text: string }>();
@@ -88,9 +89,8 @@ export function ChatView({ inspector }: { inspector: RunInspector }) {
   }
 
   const thread = chat.threads.find((item) => item.id === chat.selected);
-  const threadTokens = formatUsage(
-    useThreadUsage(thread?.id, chat.messages, running) ?? { inputTokens: 0, outputTokens: 0 },
-  );
+  const threadEvents = useThreadEvents(thread?.id, chat.messages, running) ?? [];
+  const threadTokens = formatUsage(sumUsage(threadEvents));
   const stop =
     running && runId
       ? () => {
@@ -153,6 +153,7 @@ export function ChatView({ inspector }: { inspector: RunInspector }) {
               output={showLive ? liveText(active.events) : ""}
               showLive={showLive}
               onInspect={inspect}
+              compactions={threadCompactions(threadEvents)}
             />
             {active.streamState === "reconnecting" && (
               <p

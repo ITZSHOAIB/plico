@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import type { ThreadMessage } from "../../types";
 import { ChatTranscript } from "./ChatTranscript";
@@ -89,4 +89,25 @@ it("reveals a streamed reply in full when motion is allowed", async () => {
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it("marks where earlier messages were summarized and shows the summary", () => {
+  const answer: ThreadMessage = { ...question, id: "m-2", role: "assistant", content: "Sure." };
+  const next: ThreadMessage = { ...question, id: "m-3", content: "And now?", runId: "run-2" };
+  render(
+    transcript({
+      messages: [question, answer, next],
+      compactions: [{ threadMessages: 2, summary: "The user asked what the agent can do." }],
+    }),
+  );
+  const log = screen.getByRole("log");
+  const divider = within(log).getByRole("button", { name: /Earlier messages summarized/ });
+  // The divider sits between the summarized messages and the first one kept verbatim.
+  const order = [...log.querySelectorAll("article, button[aria-expanded]")].map(
+    (element) => element.textContent ?? "",
+  );
+  expect(order.findIndex((text) => text.includes("Earlier messages summarized"))).toBe(2);
+  expect(within(log).queryByText("The user asked what the agent can do.")).toBeNull();
+  fireEvent.click(divider);
+  expect(within(log).getByText("The user asked what the agent can do.")).toBeTruthy();
 });

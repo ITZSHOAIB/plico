@@ -1,5 +1,14 @@
 # create-plico
 
+## 0.8.0
+
+### Patch Changes
+
+- 9449a74: Eval cases can check that a tool was denied: `expect.denied` names the tools, and passes only when an approval decision denied them. `status: failed` alone also passes when the tool has lost its approval gate. Names under `expect` in a `.script.json` file can now be a single name as well as a list, as in Markdown cases.
+- Updated dependencies [9449a74]
+- Updated dependencies [7a30633]
+  - @plico-ai/core@0.8.0
+
 ## 0.7.0
 
 ### Patch Changes

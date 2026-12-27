@@ -1,6 +1,6 @@
 {
   "name": "@plico-ai/server",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Plico native HTTP API over the runtime and event store",
   "license": "Apache-2.0",
   "homepage": "https://plico.sohab.dev",
@@ -37,7 +37,7 @@
     "@plico-ai/core": "workspace:*",
     "@plico-ai/runtime": "workspace:*",
     "diff": "9.0.0",
-    "hono": "4.13.19"
+    "hono": "4.13.26"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit",

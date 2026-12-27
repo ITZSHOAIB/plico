@@ -128,7 +128,8 @@ function typeTone(type: PlicoEvent["type"]): string {
   if (type.startsWith("tool.") || type.startsWith("approval.")) return "text-accent";
   if (type === "run.completed") return "text-success";
   if (type === "run.failed" || type === "run.error") return "text-danger";
-  if (type === "run.cancelled" || type === "run.waiting") return "text-warning";
+  if (type === "run.cancelled" || type === "run.waiting" || type === "context.compacted")
+    return "text-warning";
   return "text-fg";
 }
 
@@ -142,5 +143,13 @@ function eventSummary(event: PlicoEvent): string | undefined {
   if (event.type === "approval.decided")
     return `Approval ${event.payload.approved ? "approved" : "denied"}`;
   if (event.type === "tool.call" || event.type === "tool.result") return event.payload.toolName;
+  if (event.type === "context.compacted") {
+    const { kind, toolCallIds, threadMessages, tokensBefore, tokensAfter } = event.payload;
+    const what =
+      kind === "summary"
+        ? `Summarized ${threadMessages ?? 0} earlier messages`
+        : `Cleared ${toolCallIds?.length ?? 0} tool results`;
+    return `${what} · ${tokensBefore} → ${tokensAfter} tokens`;
+  }
   return undefined;
 }

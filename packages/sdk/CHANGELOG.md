@@ -1,5 +1,12 @@
 # @plico-ai/sdk
 
+## 0.8.0
+
+### Patch Changes
+
+- Updated dependencies [7a30633]
+  - @plico-ai/contracts@0.8.0
+
 ## 0.7.0
 
 ### Patch Changes

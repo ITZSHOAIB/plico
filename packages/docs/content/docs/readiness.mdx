@@ -48,6 +48,7 @@ The same report is served at `GET /v1/readiness` and shown in Studio's **Readine
 | `env.loaded` | Whether a `.env` file was loaded. Values are never printed. |
 | `provider.config` | Whether a `model` is configured. Without one, only dry runs and scripted evals work. |
 | `provider.credentials` | The key variable of the project model and of every agent's `model` override is set. A project provider module that supplies its own key passes. |
+| `compaction.window` | Where the context window of the project model and every agent's model comes from: `model.contextWindow` or Plico's catalog. Warns when Plico assumes 128,000 tokens. See [Context compaction](/docs/compaction#the-context-window). |
 | `run.output` | An output schema is declared, so final results are validated. See [Structured output](/docs/structured-output). |
 | `artifacts.access` | The `artifacts.access` mode and the artifact tools the model is offered. |
 | `tools.discovery` | Each `.tool.ts` file loads and its schema is valid, and names are unique. Warns when there are no tools. |

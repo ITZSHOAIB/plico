@@ -8,6 +8,7 @@ import {
 import { errorMessage, RunWaitingError, runtimeErrorPayload } from "../../errors.js";
 import { InMemoryEventLog } from "../../events.js";
 import type { DryRunScriptStep } from "../../types/index.js";
+import { isBudgetStop } from "../budget.js";
 import { startRunSpan } from "../tracing.js";
 import { prefixContext } from "./prefix-context.js";
 import { executeAgent } from "./run-agent.js";
@@ -87,6 +88,11 @@ export async function runChild(
     await events.append("run.failed", { phase: "runtime" });
     const message = errorMessage(error);
     await returned({ status: "failed", usage: runUsage(events.all()), error: message });
+    // A budget covers the whole tree, so the parent stops too instead of carrying on.
+    if (isBudgetStop(error)) {
+      tree.halted = error;
+      throw error;
+    }
     return { status: "failed", error: message };
   } finally {
     span.end();
