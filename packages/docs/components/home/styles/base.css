@@ -111,6 +111,10 @@
   grid-area: 1 / 1;
   min-width: 0;
 }
+/* a panel's colour fills its padding too, so it takes no grid area */
+.pl-stack > .pl-waves {
+  grid-area: auto;
+}
 .pl-stack > :not(.pl-waves) {
   transition:
     opacity 0.3s,

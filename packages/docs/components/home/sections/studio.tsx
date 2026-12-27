@@ -45,7 +45,11 @@ export function Studio() {
           </button>
         ))}
       </fieldset>
-      <Panel tone={at === 0 ? "wait" : at === 1 ? "work" : "done"} className="pl-window pl-stack">
+      <Panel
+        tone={at === 0 ? "wait" : at === 1 ? "work" : "done"}
+        from="figure:not([data-off]) figcaption"
+        className="pl-window pl-stack"
+      >
         {VIEWS.map(({ id, alt, phone, text }, i) => (
           <figure key={id} data-off={i !== at || undefined}>
             <figcaption>{text}</figcaption>

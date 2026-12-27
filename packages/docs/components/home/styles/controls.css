@@ -138,11 +138,16 @@
 .pl-panel[data-tone="done"] {
   color: #04211a;
 }
-.pl-waves,
-.pl-waves i {
+.pl-waves {
   position: absolute;
   inset: 0;
   z-index: -1;
+}
+.pl-waves i {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  will-change: transform;
 }
 .plico-home .pl-panel > :focus-visible,
 .plico-home .pl-panel fieldset :focus-visible {

@@ -37,11 +37,13 @@ export function Panel({
     const x = spot.left + spot.width / 2 - all.left;
     const y = spot.top + spot.height / 2 - all.top;
     const wave = document.createElement("i");
-    wave.style.background = color;
+    // a circle that just reaches the farthest corner; scaling it needs no repaint
+    const reach = Math.hypot(Math.max(x, all.width - x), Math.max(y, all.height - y));
+    wave.style.cssText = `background:${color};left:${x - reach}px;top:${y - reach}px;width:${2 * reach}px`;
     layer.append(wave);
     wave.animate(
-      { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(150% at ${x}px ${y}px)`] },
-      { duration: 900, easing: "cubic-bezier(0.45, 0, 0.15, 1)" },
+      { transform: ["scale(0)", "scale(1)"] },
+      { duration: 700, easing: "cubic-bezier(0.45, 0, 0.15, 1)" },
     ).onfinish = () => {
       if (!wave.isConnected) return;
       panel.style.background = color;
