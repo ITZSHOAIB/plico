@@ -1,5 +1,14 @@
 # @plico-ai/cli
 
+## 0.8.1
+
+### Patch Changes
+
+- Updated dependencies [e98f622]
+  - @plico-ai/runtime@0.8.1
+  - @plico-ai/server@0.8.1
+  - @plico-ai/core@0.8.1
+
 ## 0.8.0
 
 ### Minor Changes
