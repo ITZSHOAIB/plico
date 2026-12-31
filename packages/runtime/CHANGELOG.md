@@ -1,5 +1,13 @@
 # @plico-ai/runtime
 
+## 0.8.1
+
+### Patch Changes
+
+- e98f622: Refresh the models.dev context window snapshot.
+- @plico-ai/contracts@0.8.1
+  - @plico-ai/core@0.8.1
+
 ## 0.8.0
 
 ### Minor Changes
